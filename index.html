@@ -486,7 +486,7 @@ function reset() {
   objs = []; warns = []; parts = []; puddles = [];
   days = 0; will = 100; spawnT = 1.2; throwT = 9; bonusT = 7; shake = 0; newBest = false;
   B = { phase: 'wait', t: 7, x: 180, y: B_DOWN, flip: false, line: '' };
-  CK = { phase: 'wait', t: 13, side: -1, x: -80, left: 0, line: '' };
+  CK = { phase: 'wait', t: 13, side: -1, x: -80, line: '' };
   SP = { phase: 'wait', t: 9, x: -200, y: 260, dir: 1, ty: 260, saved: 0 };
 }
 function updateCook(dt, d) {
@@ -495,15 +495,19 @@ function updateCook(dt, d) {
   const home = CK.side < 0 ? 40 : W - 40, off = CK.side < 0 ? -90 : W + 90;
   if (CK.phase === 'wait') {
     CK.x = off;
-    if (CK.t <= 0) { CK.side = Math.random() < .5 ? -1 : 1; if (Math.abs(P.x - (CK.side < 0 ? 40 : W - 40)) < 90) CK.side *= -1; CK.left = d > .5 ? 3 : 2; go('enter', .45); }
+    if (CK.t <= 0 && !objs.some(o => o.t === 'smiley' && !o.dead)) {
+      CK.side = Math.random() < .5 ? -1 : 1;
+      if (Math.abs(P.x - (CK.side < 0 ? 40 : W - 40)) < 90) CK.side *= -1;
+      go('enter', .45);
+    }
   } else if (CK.phase === 'enter') {
     CK.x = lerp(home, off, Math.max(0, CK.t / .45));
     if (CK.t <= 0) { CK.line = pick(COOK_LINES); go('aim', lerp(.85, .5, d)); }
   } else if (CK.phase === 'aim') {
     CK.x = home;
-    if (CK.t <= 0) { smileThrow(d); CK.left--; go('throw', .4); }
+    if (CK.t <= 0) { smileThrow(d); go('throw', .4); }
   } else if (CK.phase === 'throw') {
-    if (CK.t <= 0) CK.left > 0 ? go('aim', lerp(.5, .3, d)) : go('leave', .45);
+    if (CK.t <= 0) go('leave', .45);
   } else if (CK.phase === 'leave') {
     CK.x = lerp(off, home, Math.max(0, CK.t / .45));
     if (CK.t <= 0) go('wait', lerp(10, 4.5, d) * rnd(.8, 1.25));
@@ -517,7 +521,7 @@ function smileThrow(d) {
   const tx = P.x + (P.moving ? P.face * rnd(10, 40) : 0), ty = FLOOR - HEAD_UP;
   const T = Math.max(.45, Math.abs(tx - x0) / lerp(300, 430, d)), g = 380;
   objs.push({ t: 'smiley', x: x0, y: y0, vx: (tx - x0) / T, vy: (ty - y0 - .5 * g * T * T) / T, g, rot: 0, vr: s * 11, r: 14, kind: 'throw', dodged: false });
-  if (CK.left === (d > .5 ? 3 : 2)) sfx('cook_throw'); else tone(420, .18, 'sawtooth', .03, -200);
+  sfx('cook_throw');
 }
 function updateBartender(dt, d) {
   B.t -= dt;
@@ -951,7 +955,7 @@ function drawHUD() {
     txt('!', w.side < 0 ? 18 : W - 18, FLOOR - HEAD_UP, 40, blink ? RED : INK, 'center', [PAPER, 5]);
     bubble(w.text, w.side < 0 ? 110 : W - 110, FLOOR - 240, [w.side < 0 ? 30 : W - 30, FLOOR - 165]);
   }
-  if (CK && CK.phase === 'aim' && CK.left === (Math.min(1, days / 150) > .5 ? 3 : 2)) bubble(CK.line, CK.side < 0 ? 90 : W - 90, FLOOR - CH - 60, [CK.x + (CK.side < 0 ? 10 : -10), FLOOR - CH - 8]);
+  if (CK && CK.phase === 'aim') bubble(CK.line, CK.side < 0 ? 90 : W - 90, FLOOR - CH - 60, [CK.x + (CK.side < 0 ? 10 : -10), FLOOR - CH - 8]);
   if (B && B.phase === 'aim') bubble(B.line, B.x, B.y - BH - 46, [B.x + (B.flip ? 10 : -10), B.y - BH - 2]);
   if (P.sayT > 0) bubble(P.say, P.x, FLOOR - (P.duck ? 140 : 222), [P.x + 6, FLOOR - (P.duck ? 100 : 180)]);
   // кнопки управления
