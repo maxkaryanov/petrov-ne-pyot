@@ -66,10 +66,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   position:absolute; inset:31% 0 29%;
   background:var(--petrov-idle) center bottom/contain no-repeat;
 }
-#petrov-screens .menu.after-run .petrov-idle {
+#petrov-screens .menu.dance-ready .petrov-idle {
   background-image:none;
 }
-#petrov-screens .menu.after-run .petrov-idle::after {
+#petrov-screens .menu.dance-ready .petrov-idle::after {
   content:'';
   position:absolute;
   bottom:0;
@@ -108,7 +108,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   100% { transform:translateX(-50%) scaleY(1.01); }
 }
 @media (prefers-reduced-motion:reduce) {
-  #petrov-screens .menu.after-run .petrov-idle::after {
+  #petrov-screens .menu.dance-ready .petrov-idle::after {
     animation:none;
     background-position:0% 0;
     transform:translateX(-50%);
@@ -1377,8 +1377,6 @@ const rankings = (() => {
   }
 
   function begin() {
-    const menuScreen = screens.get('menu');
-    if (menuScreen) menuScreen.classList.remove('after-run');
     const run = { ticket: null, score: null, status: 'checking', message: '', finished: null };
     run.ticket = service.available ? service.startRun().catch(() => null) : Promise.resolve(null);
     activeRun = run;
@@ -1417,8 +1415,6 @@ const rankings = (() => {
 
   function complete(score, record) {
     if (!activeRun) begin();
-    const menuScreen = screens.get('menu');
-    if (menuScreen && IMG.p_dance) menuScreen.classList.add('after-run');
     const run = activeRun;
     run.score = score;
     run.record = record;
@@ -1580,7 +1576,9 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
 (async () => {
   requestAnimationFrame(frame);
   try { await Promise.race([document.fonts.load(`20px Neucha`), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-  await loadAll(); state = 'menu';
+  await loadAll();
+  if (IMG.p_dance) leaderboardRoot.querySelector('[data-screen="menu"]')?.classList.add('dance-ready');
+  state = 'menu';
 })();
 window.__petrov = { get state() { return state; }, start, get B() { return B; }, get CK() { return CK; }, get SP() { return SP; }, get P() { return P; }, get objs() { return objs; }, get days() { return days; }, get will() { return will; } };
 </script>
