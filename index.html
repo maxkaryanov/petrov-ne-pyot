@@ -318,8 +318,8 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
       </div>
       <p class="menu-score">Личный рекорд <strong data-local-score>0 дн.</strong></p>
       <p class="menu-stats" aria-live="polite">
-        <span data-menu-games>Сыграно всеми — игр</span>
-        <span data-menu-players>Нас уже — игроков</span>
+        <span data-menu-games>Сыграно всеми 118 игр</span>
+        <span data-menu-players>Нас уже 32 игрока</span>
       </p>
     </div>
   </section>
@@ -1174,10 +1174,6 @@ class PetrovLeaderboard {
     return data;
   }
 
-  stats() {
-    return this._rpc('petrov_menu_stats');
-  }
-
   board() {
     return this._rpc('petrov_board');
   }
@@ -1283,17 +1279,41 @@ const rankings = (() => {
     return `${statsNumbers.format(count)} ${form}`;
   }
 
-  async function refreshMenuStats() {
-    if (!service.available) return;
-    const request = ++statsRequest;
-    try {
-      const { games_played: games, players } = await service.stats();
-      if (request !== statsRequest) return;
-      if (![games, players].every(count => Number.isSafeInteger(count) && count >= 0)) return;
-      gamesLabel.textContent = `Сыграно всеми ${formatStat(games, {one:'игра', few:'игры', many:'игр'})}`;
-      playersLabel.textContent = `Нас уже ${formatStat(players, {one:'игрок', few:'игрока', many:'игроков'})}`;
-    } catch { /* Счётчики обновятся при следующем открытии меню. */ }
+  function showMenuStats(payload) {
+    const { games_played: games, players } = payload || {};
+    if (![games, players].every(count => Number.isSafeInteger(count) && count >= 0)) return false;
+    gamesLabel.textContent = `Сыграно всеми ${formatStat(games, {one:'игра', few:'игры', many:'игр'})}`;
+    playersLabel.textContent = `Нас уже ${formatStat(players, {one:'игрок', few:'игрока', many:'игроков'})}`;
+    return true;
   }
+
+  const statsSavedAt = '2026-12-01T15:14:01.141Z';
+  try {
+    const cached = JSON.parse(load('petrov_menu_stats'));
+    if (cached?.savedAt > statsSavedAt) showMenuStats(cached);
+  } catch { /* Используем числа, сохранённые при публикации. */ }
+
+  async function refreshMenuStats() {
+    if (!PETROV_ONLINE.url || !PETROV_ONLINE.key) return;
+    const request = ++statsRequest;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    try {
+      const response = await fetch(`${PETROV_ONLINE.url}/rest/v1/rpc/petrov_menu_stats`, {
+        headers: { apikey: PETROV_ONLINE.key },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!response.ok) return;
+      const stats = await response.json();
+      if (request === statsRequest && showMenuStats(stats)) {
+        save('petrov_menu_stats', JSON.stringify({ ...stats, savedAt: new Date().toISOString() }));
+      }
+    } catch { /* Оставляем последние полученные значения. */ }
+    finally { clearTimeout(timer); }
+  }
+
+  addEventListener('online', () => { if (screen === 'menu') void refreshMenuStats(); });
 
   function show(next, focus = true) {
     if (screen === next) return;
