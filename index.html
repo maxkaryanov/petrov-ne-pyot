@@ -1,6 +1,17 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Петров не пьёт</title>
+<link rel="canonical" href="https://maxkaryanov.github.io/petrov-ne-pyot/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Петров не пьёт!">
+<meta property="og:description" content="Помоги Петрову продержаться и побей свой рекорд.">
+<meta property="og:url" content="https://maxkaryanov.github.io/petrov-ne-pyot/">
+<meta property="og:image" content="https://maxkaryanov.github.io/petrov-ne-pyot/petrov-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Петров в клетчатой рубашке на фоне бара. Петров не пьёт!">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Neucha&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
 <style>
 :root{--bg:#1d1410}
@@ -24,6 +35,12 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   padding:12px;
   font:700 clamp(18px,5vmin,26px)/1.12 Georgia,serif;
   text-shadow:0 2px 3px #100905;
+}
+.boot-title {
+  margin:0 0 .4em;
+  color:#ffe4ad;
+  font-size:clamp(24px,7vmin,39px);
+  text-align:center;
 }
 .boot-glass {
   --glass-progress:0%;
@@ -369,6 +386,40 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .over-actions { display:grid; grid-template-columns:1fr; gap:2.8cqw; }
 #petrov-screens .over-actions .action-pair { grid-template-columns:1.35fr 1fr; }
+#petrov-screens .game-action.share-result {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2.5cqw;
+  --key-face:linear-gradient(#94534a,#592f2a);
+  color:#fff1cf;
+  font-size:5.25cqw;
+}
+#petrov-screens .share-icon { color:#ffdc91; font-size:5.7cqw; }
+#petrov-screens .share-sheet {
+  max-width:min(86cqw,26rem);
+  margin:auto;
+  font-size:4.7cqw;
+}
+#petrov-screens .share-sheet::backdrop { background:#1b100bc9; }
+#petrov-screens .share-sheet h3 { font-size:6.5cqw; }
+#petrov-screens .share-sheet .dismiss { width:11cqw; }
+#petrov-screens .share-sheet .form-stack { margin-top:4cqw; }
+#petrov-screens .share-sheet textarea {
+  width:100%;
+  min-height:7em;
+  padding:.65em;
+  border:2px solid #241b13;
+  border-radius:5px;
+  background:#302419;
+  color:#ffe0a6;
+  font:500 max(16px,4.35cqw)/1.35 system-ui,sans-serif;
+  resize:vertical;
+  overflow-wrap:anywhere;
+}
+#petrov-screens .share-sheet textarea:focus-visible { outline:2px solid #ffc866; outline-offset:2px; }
+#petrov-screens .share-sheet .game-action { font-size:max(15px,4.7cqw); }
+#petrov-screens .share-feedback { margin:0; color:#342719; }
 #petrov-screens .dialog-bg .stage { padding:5.5cqw; justify-content:center; }
 #petrov-screens .dialog-bg .paper { padding:6cqw 5.3cqw 5.2cqw; }
 #petrov-screens .paper h3 { margin:0; font-size:9.2cqw; line-height:1.02; font-weight:400; letter-spacing:-.025em; }
@@ -481,7 +532,8 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .game-frame h2 { margin-block-start:0; }
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
-  <div class="boot-stack" role="progressbar" aria-labelledby="petrov-boot-label" aria-valuenow="0">
+  <div class="boot-stack" role="progressbar" aria-labelledby="petrov-boot-title" aria-valuenow="0">
+    <div class="boot-title" id="petrov-boot-title">Игра заливается</div>
     <div class="boot-glass" aria-hidden="true">
       <div class="boot-glass-body"></div>
       <div class="boot-liquid-space"><div class="boot-liquid"></div></div>
@@ -489,7 +541,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
       <div class="boot-glass-foot"></div>
       <div class="boot-glass-rim"></div>
     </div>
-    <div id="petrov-boot-label">Загрузка…</div>
+    <div aria-hidden="true">Загрузка…</div>
     <div class="boot-readout" aria-hidden="true">0%</div>
   </div>
 </div>
@@ -535,11 +587,27 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
       <div class="over-actions">
         <p class="result-invite" data-result-invite hidden>Сделай Петрову приятно — сохрани себя в таблицу</p>
         <button type="button" class="game-action primary" data-result-action data-action="save">Сохранить в таблицу</button>
+        <button type="button" class="game-action share-result" data-action="share" hidden>
+          <span class="share-icon" aria-hidden="true">↗</span>Поделиться результатом
+        </button>
         <div class="action-pair">
           <button type="button" class="game-action small" data-action="play">Ещё раз</button>
           <button type="button" class="game-action small" data-action="menu">Меню</button>
         </div>
       </div>
+      <dialog class="paper share-sheet" aria-labelledby="petrov-share-title">
+        <div class="paper-header">
+          <h3 id="petrov-share-title">Поделиться результатом</h3>
+          <form method="dialog">
+            <button type="submit" class="dismiss" aria-label="Закрыть"><span aria-hidden="true">×</span></button>
+          </form>
+        </div>
+        <div class="form-stack">
+          <textarea aria-label="Текст поста и ссылка на игру" readonly></textarea>
+          <button type="button" class="game-action primary" data-action="copy-share" autofocus>Скопировать текст и ссылку</button>
+          <p class="share-feedback" role="status" hidden></p>
+        </div>
+      </dialog>
     </div>
   </section>
 
@@ -1525,6 +1593,11 @@ const rankings = (() => {
   const outcome = find('[data-result-status]');
   const submitScore = find('[data-result-action]');
   const resultInvite = find('[data-result-invite]');
+  const shareButton = find('[data-action="share"]');
+  const shareSheet = find('.share-sheet');
+  const shareMessage = shareSheet.querySelector('textarea');
+  const shareFeedback = shareSheet.querySelector('.share-feedback');
+  const shareUrl = document.querySelector('link[rel="canonical"]').href;
   const gamesLabel = find('[data-menu-games]');
   const playersLabel = find('[data-menu-players]');
   const scoreText = score => score + ' дн.';
@@ -1537,6 +1610,7 @@ const rankings = (() => {
   let screen = null;
   let gameState = null;
   let activeRun = null;
+  let sharing = false;
   let profile = null;
   let profileVersion = 0;
   let session = null;
@@ -1765,12 +1839,50 @@ const rankings = (() => {
     resultInvite.hidden = submitScore.hidden || run.status === 'saved';
     submitScore.textContent = run.status === 'saved' ? 'В таблицу рекордов'
       : run.status === 'checking' ? 'Проверяем результат…' : 'Сохранить в таблицу';
+    shareButton.hidden = false;
   }
 
   function begin() {
     const run = { ticket: null, score: null, status: 'checking', message: '', finished: null };
     run.ticket = service.available ? service.startRun().catch(() => null) : Promise.resolve(null);
     activeRun = run;
+    shareButton.hidden = true;
+  }
+
+  async function shareResult() {
+    const run = activeRun;
+    if (screen !== 'result' || !Number.isInteger(run?.score) || sharing) return;
+    const daysText = formatStat(run.score, {one:'день', few:'дня', many:'дней'});
+    const text = `Помог Петрову не пить ${daysText}. И ты тоже помоги!`;
+    const data = { text, url: shareUrl };
+    sharing = true;
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+        await navigator.share(data);
+        return;
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    } finally {
+      sharing = false;
+    }
+    if (run !== activeRun || screen !== 'result' || shareSheet.open) return;
+    shareMessage.value = `${text}\n${shareUrl}`;
+    shareFeedback.hidden = true;
+    shareSheet.showModal();
+  }
+
+  async function copyShare() {
+    if (!shareSheet.open) return;
+    try {
+      await navigator.clipboard.writeText(shareMessage.value);
+      shareFeedback.textContent = 'Текст и ссылка скопированы.';
+    } catch {
+      shareMessage.focus();
+      shareMessage.select();
+      shareFeedback.textContent = 'Текст выделен. Скопируй его и вставь в пост.';
+    }
+    shareFeedback.hidden = false;
   }
 
   async function verify(run) {
@@ -1922,6 +2034,8 @@ const rankings = (() => {
     'reload-board': openBoard,
     profile: openProfile,
     save: saveResult,
+    share: shareResult,
+    'copy-share': copyShare,
     result() { show('result'); },
     previous() { if (page > 0) { page--; renderBoard(); } },
     next() { if ((page + 1) * 5 < leaders.length) { page++; renderBoard(); } },
