@@ -28,6 +28,15 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   background:radial-gradient(ellipse at 50% 42%,#3f2414,#20130e 59%,#140d0a);
   color:#f4dfb1;
 }
+.boot-note {
+  position:absolute;
+  inset:calc(env(safe-area-inset-top,0px) + 12px) 14px auto;
+  margin:0;
+  color:#e4cba3;
+  font:500 clamp(12px,3.2vmin,14px)/1.35 system-ui,sans-serif;
+  text-align:center;
+  text-wrap:balance;
+}
 .boot-stack {
   display:grid;
   justify-items:center;
@@ -532,7 +541,8 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .game-frame h2 { margin-block-start:0; }
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
-  <div class="boot-stack" role="progressbar" aria-labelledby="petrov-boot-title" aria-valuenow="0">
+  <p class="boot-note" id="petrov-boot-note">Иногда тупит инет или сервак. Чутка погодите</p>
+  <div class="boot-stack" role="progressbar" aria-labelledby="petrov-boot-title" aria-describedby="petrov-boot-note" aria-valuenow="0">
     <div class="boot-title" id="petrov-boot-title">Игра заливается</div>
     <div class="boot-glass" aria-hidden="true">
       <div class="boot-glass-body"></div>
