@@ -126,33 +126,107 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .stage button,
 #petrov-screens .stage input { font:inherit; }
+#petrov-screens :is(.game-action,.dismiss,.nav-exit,.pager button) {
+  --key-face:linear-gradient(#f6e8c0,#dac699);
+  --key-shadow:inset 0 1px 0 #fff6d299,inset 0 0 0 .45cqw #57463166,0 .65cqw 0 #110d09;
+  border:.9cqw solid #211a13;
+  border-radius:1.75cqw;
+  box-shadow:var(--key-shadow);
+  background:var(--key-face);
+  color:#251a10;
+  font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;
+  font-weight:700;
+  letter-spacing:-.025em;
+  cursor:pointer;
+}
+#petrov-screens :is(.game-action,.dismiss,.nav-exit,.pager button):active:not(:disabled) {
+  transform:translateY(.45cqw);
+  box-shadow:inset 0 .65cqw 1cqw #21140992,0 .2cqw 0 #110d09;
+}
+#petrov-screens :is(button,input):focus-visible {
+  outline:2px solid #ffc866;
+  outline-offset:2px;
+}
 #petrov-screens .game-action {
   min-height:12cqw;
-  padding:1.5cqw 2.6cqw;
-  border:.7cqw solid #33241b;
-  border-radius:3cqw;
-  box-shadow:0 .9cqw 0 #271a12bd;
-  background:var(--paper);
-  color:var(--ink);
+  padding:1.4cqw 2.4cqw;
   line-height:1.08;
   text-align:center;
 }
-#petrov-screens .game-action:active { transform:translateY(.6cqw); box-shadow:0 .3cqw 0 #271a12bd; }
 #petrov-screens .game-action.primary {
-  background:var(--gold);
-  color:var(--gold-ink);
+  --key-face:radial-gradient(ellipse at 50% 43%,#ffe793,#ffca57 56%,#d98426 100%);
   font-size:6.4cqw;
 }
 #petrov-screens .game-action.small { min-height:10.5cqw; font-size:4.9cqw; }
-#petrov-screens .game-action:disabled { opacity:.55; }
-#petrov-screens .action-pair { display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw; }
-#petrov-screens .menu .stage > .action-pair {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+#petrov-screens :is(.game-action,.pager button):disabled {
+  --key-face:linear-gradient(#a99a78,#877755);
+  color:#4b4030;
+  cursor:default;
 }
-#petrov-screens .menu [data-action="clean-language"][aria-pressed="true"] {
-  background: var(--gold);
-  color: var(--gold-ink);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+#petrov-screens .action-pair { display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw; }
+#petrov-screens .menu-controls {
+  display:grid;
+  gap:2cqw;
+  position:relative;
+  isolation:isolate;
+}
+#petrov-screens .menu-controls::before {
+  content:"";
+  position:absolute;
+  inset:-1.45cqw -1.65cqw;
+  z-index:-1;
+  border:.42cqw solid #362a1e;
+  border-radius:2.55cqw;
+  background:linear-gradient(150deg,#aa9c72,#736446);
+  box-shadow:inset 0 1px 0 #e2d3a8b8,0 .65cqw 1cqw #1c110b91;
+}
+#petrov-screens .menu-controls .action-pair {
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.04fr) minmax(0,1.2fr);
+}
+#petrov-screens .menu .game-action.small { padding-inline:.85cqw; font-size:4.25cqw; }
+#petrov-screens .menu .game-action.console-switch {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.95cqw;
+  font-size:3.3cqw;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+#petrov-screens .switch-track {
+  position:relative;
+  flex:0 0 7.7cqw;
+  height:3.9cqw;
+  border:.45cqw solid #3b2c21;
+  border-radius:1cqw;
+  background:#2e231a;
+  box-shadow:inset 0 .5cqw .8cqw #130f0a,0 1px 0 #fff4cc;
+}
+#petrov-screens .switch-track::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3.2cqw;
+  border:1px solid #5b4328;
+  border-radius:.6cqw;
+  background:repeating-linear-gradient(90deg,#f1ddb0 0 1px,#bca477 1px 2px);
+  box-shadow:0 1px 2px #100a06;
+  transition:transform .14s ease;
+}
+#petrov-screens .switch-lamp {
+  flex:0 0 1.65cqw;
+  height:1.65cqw;
+  border:1px solid #654723;
+  border-radius:50%;
+  background:#4a4230;
+}
+#petrov-screens .console-switch[aria-checked="true"] .switch-track::before { transform:translateX(3.55cqw); }
+#petrov-screens .console-switch[aria-checked="true"] .switch-lamp {
+  background:#ffcb54;
+  box-shadow:0 0 .85cqw #f69225;
+}
+@media (prefers-reduced-motion:reduce) {
+  #petrov-screens .switch-track::before { transition:none; }
 }
 #petrov-screens .menu .petrov-idle { bottom:40%; }
 #petrov-screens .menu .spotlight { bottom:37%; }
@@ -185,10 +259,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   width:100%;
   padding:5cqw;
   color:var(--ink);
-  background:linear-gradient(143deg,var(--paper-light),var(--paper) 58%,#efe0bd);
-  border:.85cqw solid #3c2b20;
-  border-radius:4cqw;
-  box-shadow:0 1.3cqw 0 #2c1e17a6,0 5px 16px #100a0540;
+  background:linear-gradient(143deg,#e1d6b1,#b7a982);
+  border:.85cqw solid #403629;
+  border-radius:2.4cqw;
+  box-shadow:inset 0 1px 0 #fff2c7a6,0 1.3cqw 0 #2c1e17a6,0 5px 16px #100a0540;
 }
 #petrov-screens .score-paper { text-align:center; padding:5cqw 3cqw 4cqw; }
 #petrov-screens .score-paper p { margin:0; color:var(--soft-ink); }
@@ -209,7 +283,8 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .paper-header { display:flex; justify-content:space-between; align-items:flex-start; gap:2cqw; }
 #petrov-screens .dismiss {
   display:grid; place-items:center; flex:0 0 11cqw; min-height:11cqw; margin:-2cqw -2cqw 0 0;
-  border:0; border-radius:2.3cqw; color:#6c4a35; background:transparent;
+  --key-face:linear-gradient(#94534a,#5c302b);
+  color:#fff1cf;
 }
 #petrov-screens .dismiss span { font-size:8.5cqw; line-height:1; }
 #petrov-screens .paper .lead { margin:2.7cqw 0 4.5cqw; color:var(--soft-ink); font-size:5.1cqw; }
@@ -231,12 +306,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .form-stack input {
   display:block; width:100%; min-width:0;
   min-height:13cqw; padding:2.4cqw 3cqw;
-  color:var(--ink); background:#fff9e9;
-  border:.6cqw solid #8a6847;
-  border-radius:2.7cqw;
+  color:#ffdd91; background:#302419;
+  border:.7cqw solid #241b13;
+  border-radius:1.45cqw;
+  box-shadow:inset 0 .7cqw 1.3cqw #110d09,0 1px 0 #eaddb0;
   font-size:max(16px,5.7cqw);
 }
-#petrov-screens .form-stack input::placeholder { color:#8a7056; }
+#petrov-screens .form-stack input::placeholder { color:#cbb990; }
 #petrov-screens .field-note { margin:0; color:var(--soft-ink); font-size:4.6cqw; }
 #petrov-screens .form-stack .game-action { width:100%; margin-top:1cqw; }
 #petrov-screens .form-feedback { margin:0; color:var(--green); font-size:4.7cqw; }
@@ -244,32 +320,41 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .profile .stage { padding:5.5cqw; gap:3.5cqw; justify-content:center; }
 #petrov-screens .nav-exit {
   align-self:flex-start; margin:0;
-  border:0; background:transparent;
-  min-height:11cqw; padding:1cqw 2cqw;
-  color:#fff0cd;
-  text-shadow:0 2px 2px #1b100c;
+  min-height:11cqw; padding:1cqw 2.3cqw;
 }
 #petrov-screens .board .paper { padding:5cqw 4.5cqw 4cqw; }
 #petrov-screens .board .paper h3 { font-size:8.5cqw; }
-#petrov-screens .scores { width:100%; border-collapse:collapse; table-layout:fixed; margin-top:3.6cqw; }
+#petrov-screens .scores {
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  margin-top:3.6cqw;
+  color:#f0d8a0;
+  background:#34281c;
+}
 #petrov-screens .scores th,
-#petrov-screens .scores td { padding:2.1cqw .7cqw; overflow-wrap:anywhere; text-align:left; border-bottom:1px solid #ceb88d; font-weight:400; }
-#petrov-screens .scores th { color:#795b3d; font-size:4.3cqw; }
+#petrov-screens .scores td { padding:2.1cqw 1cqw; overflow-wrap:anywhere; text-align:left; border-bottom:1px solid #65513a; font-weight:400; }
+#petrov-screens .scores th { color:#dec292; font-size:4.3cqw; }
 #petrov-screens .scores th:first-child,
 #petrov-screens .scores td:first-child { width:11%; }
 #petrov-screens .scores th:last-child,
 #petrov-screens .scores td:last-child { width:21%; text-align:right; white-space:nowrap; }
-#petrov-screens .scores .leader td { color:#9b2d23; }
-#petrov-screens .scores .own-score td { background:#f1daa7; }
+#petrov-screens .scores .leader td { color:#ffcb6e; }
+#petrov-screens .scores .own-score td { background:#5a402a; }
 #petrov-screens .pager { display:grid; grid-template-columns:9.5cqw 1fr 9.5cqw; align-items:center; text-align:center; margin-top:2cqw; }
 #petrov-screens .pager button {
   min-height:10.5cqw; padding:0;
-  border:1px solid #bd9b67; border-radius:2cqw;
-  background:#f6e9ca; color:#3a2c21;
   font-size:7cqw;
 }
-#petrov-screens .pager button:disabled { opacity:.4; }
-#petrov-screens .pager span { color:#785a39; font-size:4.6cqw; }
+#petrov-screens .pager span {
+  justify-self:center;
+  padding:.65cqw 2cqw;
+  border:.4cqw solid #221a13;
+  border-radius:1cqw;
+  color:#ffcf74;
+  background:#36271a;
+  font:700 4.6cqw/1.1 monospace;
+}
 #petrov-screens .my-place {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center; gap:2.4cqw;
@@ -309,12 +394,18 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="petrov-idle" aria-hidden="true"></div>
     <div class="stage">
       <h1 class="wordmark"><strong>Петров</strong><span>не пьёт</span></h1>
-      <button type="button" class="game-action primary" data-action="play">Играть</button>
-      <button type="button" class="game-action" data-action="board">Таблица рекордов</button>
-      <div class="action-pair">
-        <button type="button" class="game-action small" data-action="profile">Профиль</button>
-        <button type="button" class="game-action small" data-action="sound" aria-pressed="true">Звук вкл.</button>
-        <button class="game-action small" type="button" data-action="clean-language" aria-pressed="false">Без мата</button>
+      <div class="menu-controls">
+        <button type="button" class="game-action primary" data-action="play">Играть</button>
+        <button type="button" class="game-action" data-action="board">Таблица рекордов</button>
+        <div class="action-pair">
+          <button type="button" class="game-action small" data-action="profile">Профиль</button>
+          <button type="button" class="game-action small console-switch" data-action="sound" role="switch" aria-checked="true">
+            Звук <span class="switch-track" aria-hidden="true"></span><span class="switch-lamp" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="game-action small console-switch" data-action="clean-language" role="switch" aria-checked="false">
+            Без мата <span class="switch-track" aria-hidden="true"></span><span class="switch-lamp" aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
       <p class="menu-score">Личный рекорд <strong data-local-score>0 дн.</strong></p>
       <p class="menu-stats" aria-live="polite">
@@ -961,9 +1052,35 @@ function txt(t, x, y, size, color = INK, align = 'center', stroke) {
   if (stroke) { ctx.lineWidth = stroke[1]; ctx.strokeStyle = stroke[0]; ctx.lineJoin = 'round'; ctx.strokeText(t, x, y); }
   ctx.fillStyle = color; ctx.fillText(t, x, y);
 }
+const CONSOLE_FACES = {
+  ivory: ['#f3e7c2', '#c4ac79', '#261b10'],
+  amber: ['#ffe391', '#e2972e', '#261b10'],
+  red: ['#93534b', '#5a302a', '#fff0d0'],
+};
+function drawConsoleKey(label, x, y, w, h, face, size, pressed = false) {
+  const [light, dark, ink] = CONSOLE_FACES[pressed ? 'amber' : face];
+  ctx.fillStyle = '#17120f';
+  rr(x, y, w, h, 6);
+  ctx.fill();
+  ctx.fillStyle = '#4b3b2c';
+  rr(x + 2, y + 2, w - 4, h - 5, 4);
+  ctx.fill();
+  const top = y + (pressed ? 5 : 3.5);
+  const cap = ctx.createLinearGradient(x, top, x, y + h - 5);
+  cap.addColorStop(0, light);
+  cap.addColorStop(1, dark);
+  ctx.fillStyle = cap;
+  rr(x + 3.5, top, w - 7, y + h - 5 - top, 3.5);
+  ctx.fill();
+  ctx.font = `bold ${size}px "Arial Narrow", Arial, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = ink;
+  ctx.fillText(label, x + w / 2, (top + y + h - 5) / 2, w - 12);
+}
 function button(label, x, y, w, h, fn, fill = '#f0a61e', size = 28) {
-  ctx.fillStyle = 'rgba(43,36,32,.85)'; rr(x + 3, y + 5, w, h, 14); ctx.fill();
-  sketchBox(x, y, w, h, fill, 14); txt(label, x + w / 2, y + h / 2 + 1, size); uiBtns.push({ r: [x, y, w, h], fn });
+  drawConsoleKey(label, x, y, w, h, fill === '#f0a61e' ? 'amber' : 'ivory', size);
+  uiBtns.push({ r: [x, y, w, h], fn });
 }
 const SHOW_BUBBLES = false; // плашки с фразами отключены
 function bubble(t, x, y, tail) {
@@ -1049,15 +1166,24 @@ function drawWorld() {
   }
 }
 function drawHUD() {
-  ctx.fillStyle = 'rgba(244,236,220,.92)'; ctx.fillRect(0, 0, W, 54);
-  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 54); ctx.lineTo(W, 54); ctx.stroke();
-  txt('Трезв уже', 12, 15, 16, '#7a6a55', 'left');
-  txt(Math.floor(days) + ' дн.', 12, 38, 30, INK, 'left');
-  txt('Сила воли', 214, 14, 16, '#7a6a55');
-  sketchBox(150, 26, 128, 18, '#e4d6bb', 9);
-  const ww = 124 * will / 100; if (ww > 0) { rr(152, 28, ww, 14, 7); ctx.fillStyle = will > 50 ? '#5fae4a' : will > 25 ? '#e0a020' : RED; ctx.fill(); }
-  sketchBox(316, 8, 38, 38, '#f0a61e', 19);
-  ctx.fillStyle = INK; ctx.fillRect(328, 18, 5, 18); ctx.fillRect(338, 18, 5, 18);
+  ctx.fillStyle = '#bdb08af5';
+  ctx.fillRect(0, 0, W, 54);
+  ctx.fillStyle = '#31271c';
+  ctx.fillRect(0, 52, W, 2);
+  ctx.font = 'bold 12px Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText('ТРЕЗВ УЖЕ', 12, 12);
+  ctx.textAlign = 'center';
+  ctx.fillText('СИЛА ВОЛИ', 214, 12);
+  ctx.fillStyle = '#241a11';
+  rr(10, 21, 111, 26, 4);
+  ctx.fill();
+  ctx.font = 'bold 17px monospace';
+  ctx.fillStyle = '#ffd276';
+  ctx.fillText(Math.floor(days) + ' дн.', 65, 34, 101);
+  drawWillMeter(will);
+  drawConsoleKey('Ⅱ', 316, 8, 38, 38, 'red', 23);
   for (const w of warns) {
     const x = w.side < 0 ? 10 : W - 10, blink = Math.floor(clock * 8) % 2;
     txt('!', w.side < 0 ? 18 : W - 18, FLOOR - HEAD_UP, 40, blink ? RED : INK, 'center', [PAPER, 5]);
@@ -1067,10 +1193,53 @@ function drawHUD() {
   if (B && B.phase === 'aim') bubble(B.line, B.x, B.y - BH - 46, [B.x + (B.flip ? 10 : -10), B.y - BH - 2]);
   if (P.sayT > 0) bubble(P.say, P.x, FLOOR - (P.duck ? 140 : 222), [P.x + 6, FLOOR - (P.duck ? 100 : 180)]);
   // кнопки управления
-  ctx.globalAlpha = .82;
+  ctx.globalAlpha = .96;
   const lab = { left: '◀', duck: '▼ пригнуться', right: '▶' };
-  for (const k in BTN) { const [x, y, w, h] = BTN[k]; const on = [...ptr.values()].includes(k); sketchBox(x, y, w, h, on ? '#f0a61e' : '#f4ecdc', 14); txt(lab[k], x + w / 2, y + h / 2 + 1, k === 'duck' ? 17 : 24); }
+  const held = { left: keys.ArrowLeft || keys.KeyA, duck: keys.ArrowDown || keys.KeyS, right: keys.ArrowRight || keys.KeyD };
+  const touches = [...ptr.values()];
+  for (const k in BTN) {
+    const [x, y, w, h] = BTN[k];
+    drawConsoleKey(lab[k], x, y, w, h, k === 'duck' ? 'ivory' : 'red', k === 'duck' ? 15 : 23, held[k] || touches.includes(k));
+  }
   ctx.globalAlpha = 1;
+}
+function drawWillMeter(value) {
+  const centerX = 214, centerY = 45;
+  const start = -Math.PI * .92, sweep = Math.PI * .84;
+  const range = Math.max(0, Math.min(1, value / 100));
+  ctx.fillStyle = '#2c2118';
+  rr(147, 20, 134, 28, 5);
+  ctx.fill();
+  const dial = ctx.createLinearGradient(0, 22, 0, 46);
+  dial.addColorStop(0, '#fbe5a6');
+  dial.addColorStop(1, '#d69646');
+  rr(150, 23, 128, 22, 3);
+  ctx.fillStyle = dial;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const point = (angle, distance) => [centerX + Math.cos(angle) * distance * 2.6, centerY + Math.sin(angle) * distance];
+  for (let i = 0; i <= 8; i++) {
+    const angle = start + sweep * i / 8;
+    ctx.beginPath();
+    ctx.moveTo(...point(angle, 19.5));
+    ctx.lineTo(...point(angle, 15.5));
+    ctx.strokeStyle = i <= 2 ? '#9a392e' : '#493522';
+    ctx.lineWidth = i % 2 === 0 ? 2 : 1;
+    ctx.stroke();
+  }
+  const angle = start + sweep * range;
+  ctx.beginPath();
+  ctx.moveTo(centerX, centerY);
+  ctx.lineTo(...point(angle, 17.5));
+  ctx.strokeStyle = '#271a11';
+  ctx.lineWidth = 2.8;
+  ctx.stroke();
+  ctx.fillStyle = '#352518';
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, 5, Math.PI, 0);
+  ctx.fill();
+  ctx.restore();
 }
 function dim(col) { ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); }
 function title(y) {
@@ -1237,7 +1406,7 @@ leaderboardRoot.style.setProperty('--petrov-hit', 'url("' + SPR.p_hit.src + '")'
 const rankings = (() => {
   const root = leaderboardRoot;
   const cleanBtn = root.querySelector('[data-action="clean-language"]');
-  cleanBtn.setAttribute('aria-pressed', String(noProfanity));
+  cleanBtn.setAttribute('aria-checked', String(noProfanity));
   const find = selector => root.querySelector(selector);
   const screens = new Map([...root.querySelectorAll('[data-screen]')].map(el => [el.dataset.screen, el]));
   const scoreLabels = root.querySelectorAll('[data-local-score]');
@@ -1630,7 +1799,7 @@ const rankings = (() => {
     'clean-language': () => {
       noProfanity = !noProfanity;
       save('petrov_no_profanity', noProfanity ? '1' : '0');
-      cleanBtn.setAttribute('aria-pressed', String(noProfanity));
+      cleanBtn.setAttribute('aria-checked', String(noProfanity));
       // Сброс голоса при смене режима
       lastVoice = -1;
       if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
@@ -1677,8 +1846,7 @@ const rankings = (() => {
       if (mutedShown !== muted) {
         mutedShown = muted;
         const sound = find('[data-action="sound"]');
-        sound.textContent = muted ? 'Звук выкл.' : 'Звук вкл.';
-        sound.setAttribute('aria-pressed', String(!muted));
+        sound.setAttribute('aria-checked', String(!muted));
       }
       if (current === 'over' && overTime < .5) return;
       if (current === gameState) return;
