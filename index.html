@@ -154,6 +154,20 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   color: var(--gold-ink);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
 }
+#petrov-screens .menu .petrov-idle { bottom:40%; }
+#petrov-screens .menu .spotlight { bottom:37%; }
+#petrov-screens .menu-stats {
+  display:grid;
+  gap:.35cqw;
+  margin:0;
+  text-align:center;
+  font-size:4cqw;
+  line-height:1.15;
+  color:#fff0ca;
+  text-shadow:0 1px 2px #2b140b;
+}
+#petrov-screens .menu-stats [data-menu-games],
+#petrov-screens .menu-stats [data-menu-players] { font-variant-numeric:tabular-nums; }
 #petrov-screens .menu-score { margin:1.5cqw 0 0; text-align:center; font-size:4.6cqw; color:#fff0ca; text-shadow:0 1px 2px #2b140b; }
 #petrov-screens .over .stage { padding:15cqw 8cqw 6cqw; gap:3.6cqw; }
 #petrov-screens .over-title {
@@ -180,6 +194,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .score-paper p { margin:0; color:var(--soft-ink); }
 #petrov-screens .score-number { display:block; margin:1.3cqw 0; color:var(--maroon); font-size:14.5cqw; line-height:1; font-weight:400; }
 #petrov-screens .score-paper .record-status { color:var(--green); }
+#petrov-screens .result-invite {
+  margin:0;
+  color:#fff0ca;
+  text-shadow:0 1px 3px #24130d;
+  font-size:4.7cqw;
+  text-align:center;
+}
 #petrov-screens .over-actions { display:grid; grid-template-columns:1fr; gap:2.8cqw; }
 #petrov-screens .over-actions .action-pair { grid-template-columns:1.35fr 1fr; }
 #petrov-screens .dialog-bg .stage { padding:5.5cqw; justify-content:center; }
@@ -296,6 +317,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
         <button class="game-action small" type="button" data-action="clean-language" aria-pressed="false">Без мата</button>
       </div>
       <p class="menu-score">Личный рекорд <strong data-local-score>0 дн.</strong></p>
+      <p class="menu-stats" aria-live="polite">
+        <span data-menu-games>Сыграно всеми — игр</span>
+        <span data-menu-players>Нас уже — игроков</span>
+      </p>
     </div>
   </section>
 
@@ -309,6 +334,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
         <p class="record-status" data-result-status aria-live="polite"></p>
       </div>
       <div class="over-actions">
+        <p class="result-invite" data-result-invite hidden>Сделай Петрову приятно — сохрани себя в таблицу</p>
         <button type="button" class="game-action primary" data-result-action data-action="save">Сохранить в таблицу</button>
         <div class="action-pair">
           <button type="button" class="game-action small" data-action="play">Ещё раз</button>
@@ -1148,6 +1174,10 @@ class PetrovLeaderboard {
     return data;
   }
 
+  stats() {
+    return this._rpc('petrov_menu_stats');
+  }
+
   board() {
     return this._rpc('petrov_board');
   }
@@ -1218,6 +1248,9 @@ const rankings = (() => {
   const rows = find('#petrov-scores');
   const outcome = find('[data-result-status]');
   const submitScore = find('[data-result-action]');
+  const resultInvite = find('[data-result-invite]');
+  const gamesLabel = find('[data-menu-games]');
+  const playersLabel = find('[data-menu-players]');
   const scoreText = score => score + ' дн.';
   const client = PETROV_ONLINE.url && PETROV_ONLINE.key && globalThis.supabase
     ? globalThis.supabase.createClient(PETROV_ONLINE.url, PETROV_ONLINE.key, {
@@ -1241,6 +1274,27 @@ const rankings = (() => {
   let localShown = -1;
   let mutedShown;
 
+  const statsNumbers = new Intl.NumberFormat('ru-RU');
+  const statsPlurals = new Intl.PluralRules('ru-RU');
+  let statsRequest = 0;
+
+  function formatStat(count, forms) {
+    const form = forms[statsPlurals.select(count)] || forms.many;
+    return `${statsNumbers.format(count)} ${form}`;
+  }
+
+  async function refreshMenuStats() {
+    if (!service.available) return;
+    const request = ++statsRequest;
+    try {
+      const { games_played: games, players } = await service.stats();
+      if (request !== statsRequest) return;
+      if (![games, players].every(count => Number.isSafeInteger(count) && count >= 0)) return;
+      gamesLabel.textContent = `Сыграно всеми ${formatStat(games, {one:'игра', few:'игры', many:'игр'})}`;
+      playersLabel.textContent = `Нас уже ${formatStat(players, {one:'игрок', few:'игрока', many:'игроков'})}`;
+    } catch { /* Счётчики обновятся при следующем открытии меню. */ }
+  }
+
   function show(next, focus = true) {
     if (screen === next) return;
     if (screen) screens.get(screen).hidden = true;
@@ -1249,6 +1303,7 @@ const rankings = (() => {
     if (!next) return;
     const target = screens.get(next);
     target.hidden = false;
+    if (next === 'menu') void refreshMenuStats();
     if (focus) {
       const control = target.querySelector('form:not([hidden]) input, [data-action="play"]') ||
         target.querySelector('button');
@@ -1407,6 +1462,7 @@ const rankings = (() => {
     submitScore.disabled = run.status === 'checking';
     submitScore.hidden = !service.available || run.status === 'unranked';
     submitScore.dataset.action = run.status === 'saved' ? 'board' : 'save';
+    resultInvite.hidden = submitScore.hidden || run.status === 'saved';
     submitScore.textContent = run.status === 'saved' ? 'В таблицу рекордов'
       : run.status === 'checking' ? 'Проверяем результат…' : 'Сохранить в таблицу';
   }
@@ -1431,6 +1487,7 @@ const rankings = (() => {
       }
       try {
         const value = await service.finishRun(ticket, run.score);
+        if (screen === 'menu') void refreshMenuStats();
         profileVersion++;
         useProfile(value);
         run.status = Number.isInteger(value?.rank) ? 'saved' : 'ready';
