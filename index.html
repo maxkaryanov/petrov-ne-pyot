@@ -156,19 +156,19 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .menu .petrov-idle { bottom:40%; }
 #petrov-screens .menu .spotlight { bottom:37%; }
+#petrov-screens .menu-score,
 #petrov-screens .menu-stats {
-  display:grid;
-  gap:.35cqw;
-  margin:0;
-  text-align:center;
+  text-align:left;
   font-size:4cqw;
+  font-weight:400;
   line-height:1.15;
+  font-variant-numeric:tabular-nums;
   color:#fff0ca;
   text-shadow:0 1px 2px #2b140b;
 }
-#petrov-screens .menu-stats [data-menu-games],
-#petrov-screens .menu-stats [data-menu-players] { font-variant-numeric:tabular-nums; }
-#petrov-screens .menu-score { margin:1.5cqw 0 0; text-align:center; font-size:4.6cqw; color:#fff0ca; text-shadow:0 1px 2px #2b140b; }
+#petrov-screens .menu-score { margin:1.5cqw 0 0; }
+#petrov-screens .menu-score strong { font-weight:inherit; }
+#petrov-screens .menu-stats { display:grid; gap:.35cqw; margin:0; }
 #petrov-screens .over .stage { padding:15cqw 8cqw 6cqw; gap:3.6cqw; }
 #petrov-screens .over-title {
   margin:0 0 4cqw;
