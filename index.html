@@ -161,7 +161,19 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .board::before,
 #petrov-screens .profile::before { background:linear-gradient(#21160ce0,#38201393 63%,#1b130cf0); }
 #petrov-screens .menu .stage { padding:9cqw 9cqw 4cqw; justify-content:flex-end; gap:2cqw; }
-#petrov-screens .wordmark { margin:0; position:absolute; top:8.8cqw; left:0; right:0; text-align:center; transform:rotate(-3deg); }
+#petrov-screens .wordmark { margin:0; position:absolute; top:8.8cqw; left:0; right:0; z-index:1; text-align:center; transform:rotate(-3deg); }
+#petrov-screens .menu-age {
+  position:absolute;
+  top:3.3cqw;
+  left:3.3cqw;
+  z-index:2;
+  padding:.55cqw 1.3cqw;
+  border:1px solid #e8c999;
+  border-radius:1cqw;
+  background:#25180eed;
+  color:#fff0ca;
+  font:700 clamp(12px,4cqw,19px)/1.1 Arial,sans-serif;
+}
 #petrov-screens .wordmark strong {
   display:block; color:#ffe9ba; font:400 17cqw/.98 'Neucha','Trebuchet MS',sans-serif;
   -webkit-text-stroke:1.8cqw var(--ink); paint-order:stroke fill;
@@ -179,8 +191,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   transform:rotate(5deg);
   box-shadow:0 .6cqw 0 #29150e9c;
 }
+#petrov-screens .menu-hero {
+  position:relative;
+  flex:1 1 0;
+  min-height:0;
+  pointer-events:none;
+}
 #petrov-screens .petrov-idle {
-  position:absolute; inset:31% 0 29%;
+  position:absolute; inset:33cqw 0 0;
   background:var(--petrov-idle) center bottom/contain no-repeat;
 }
 #petrov-screens .menu.dance-ready .petrov-idle {
@@ -345,7 +363,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 @media (prefers-reduced-motion:reduce) {
   #petrov-screens .switch-track::before { transition:none; }
 }
-#petrov-screens .menu .petrov-idle { bottom:40%; }
 #petrov-screens .menu .spotlight { bottom:37%; }
 #petrov-screens .menu-score,
 #petrov-screens .menu-stats {
@@ -647,9 +664,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 <div id="petrov-screens" lang="ru" hidden>
   <section data-screen="menu" class="game-frame menu" aria-label="Главное меню" hidden>
     <div class="spotlight" aria-hidden="true"></div>
-    <div class="petrov-idle" aria-hidden="true"></div>
     <div class="stage">
+      <span class="menu-age">18+</span>
       <h1 class="wordmark"><strong>Петров</strong><span>не пьёт</span></h1>
+      <div class="menu-hero" aria-hidden="true"><div class="petrov-idle"></div></div>
       <div class="menu-controls">
         <button type="button" class="game-action primary" data-action="play">Играть</button>
         <button type="button" class="game-action" data-action="board">Таблица рекордов</button>
