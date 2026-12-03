@@ -662,20 +662,9 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   #petrov-screens :is(.board,.profile,.championship) .paper { padding-block:3.6cqw; }
   #petrov-screens .paper h3 { font-size:clamp(21px,7.3cqw,38px); }
   #petrov-screens .ranking-order { width:clamp(28cqw,calc(48dvh - 55cqw),47cqw); margin-block:1.2cqw 1.8cqw; }
-  #petrov-screens .ranking-tabs { margin-block:2cqw; }
-  #petrov-screens .scores { margin-top:1.8cqw; }
-  #petrov-screens .scores :is(th,td) { padding-block:.85cqw; line-height:1.18; }
-  #petrov-screens .weekly-table { margin-bottom:2cqw; }
-  #petrov-screens .weekly-winner { margin-block:1cqw; padding:1.2cqw; font-size:4.15cqw; overflow-wrap:anywhere; }
   #petrov-screens .weekly-title { margin-block:1.15cqw; }
-  #petrov-screens .weekly-info:empty { display:none; }
-  #petrov-screens .weekly-rules-copy { font-size:clamp(14px,4.7cqw,24px); line-height:1.2; }
-  #petrov-screens .weekly-rules-copy p { margin:0 0 2.1cqw; }
-  #petrov-screens .weekly-rules-details { font-size:clamp(13px,3.8cqw,20px); line-height:1.24; margin-top:0; }
   #petrov-screens .profile .form-stack, #petrov-screens .profile .weekly-awards { margin-top:2.7cqw; }
   #petrov-screens .profile .weekly-awards .weekly-awards { margin-top:0; }
-  #petrov-screens .weekly-art { max-height:60cqw; }
-  #petrov-screens .weekly-award-actions textarea { min-height:0; height:21cqw; resize:none; }
   #petrov-screens .menu .petrov-idle { top:clamp(28cqw,20%,33cqw); }
   #petrov-screens .menu:has([data-win-notice]:not([hidden])) .stage { gap:1.5cqw; }
   #petrov-screens .over .stage { padding-block:9cqw 4cqw; gap:2.7cqw; }
@@ -683,6 +672,148 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   #petrov-screens .over-actions { gap:2.2cqw; }
   #petrov-screens .share-sheet { max-height:calc(100dvh - 24px); }
   #petrov-screens .share-sheet textarea { min-height:6em; resize:none; }
+}
+#petrov-screens:has(.game-frame:not(.menu):not([hidden])) {
+  --order-background:
+    radial-gradient(ellipse at 70% 22%,#88441a44,transparent 54%),
+    radial-gradient(ellipse at 21% 76%,#6b311d55,transparent 58%),
+    radial-gradient(ellipse at 50% 42%,#4a2214,#2b130b 70%,#1d0d08);
+  --order-border:#9e6335;
+  --order-text:#fff0d4;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100dvh;
+  transform:none;
+  background:var(--order-background);
+}
+#petrov-screens .game-frame:not(.menu) {
+  --ink:var(--order-text);
+  --paper-light:var(--order-text);
+  --soft-ink:#e0bd94;
+  --maroon:#ffdb90;
+  --green:#b7eaff;
+  width:min(100%,520px,67dvh);
+  margin-inline:auto;
+  background:none;
+}
+#petrov-screens .game-frame:not(.menu)::before { background:none; backdrop-filter:none; }
+#petrov-screens .game-frame:not(.menu) .stage {
+  padding:clamp(10px,2.7cqw,16px) 5.3cqw;
+  gap:2.1cqw;
+}
+#petrov-screens :is(.board,.profile,.championship) .stage { justify-content:flex-start; }
+#petrov-screens .game-frame:not(.menu) .paper {
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+#petrov-screens .game-frame:not(.menu) .paper h3 {
+  color:#ffe2ae;
+  font:700 clamp(20px,7cqw,36px)/1.07 Georgia,serif;
+  letter-spacing:-.03em;
+  text-wrap:balance;
+  text-shadow:0 2px 6px #150705;
+}
+#petrov-screens .game-frame:not(.menu) :is(.game-action,.dismiss,.nav-exit,.pager button) {
+  --key-face:linear-gradient(#532f20,#30170f);
+  --key-shadow:inset 0 1px 0 #ffe4ab45,0 2px 0 #100705;
+  border:1px solid var(--order-border);
+  color:var(--order-text);
+  text-shadow:0 1px 2px #190904;
+}
+#petrov-screens .game-frame:not(.menu) :is(.game-action.primary,.game-action.share-result,.ranking-tabs button[aria-current="page"]) {
+  --key-face:linear-gradient(#782923,#461314);
+  border-color:#daa56b;
+}
+#petrov-screens .game-frame:not(.menu) button:disabled { opacity:.55; }
+#petrov-screens .board .scores,
+#petrov-screens .championship .scores { background:#22100b; border-top:1px solid var(--order-border); }
+#petrov-screens :is(.board,.championship) .scores :is(th,td) { border-color:#855333; }
+#petrov-screens .scores .leader td { color:#ffdc94; }
+#petrov-screens .game-frame:not(.menu) :is(.weekly-winner,.result-strip,.my-place) {
+  color:#ffddb0;
+  background:#27100db8;
+  border-color:var(--order-border);
+  border-radius:1cqw;
+  box-shadow:none;
+}
+#petrov-screens .ranking-tabs { margin-block:2cqw; }
+#petrov-screens :is(.board,.championship) .scores { margin-top:1.8cqw; }
+#petrov-screens :is(.board,.championship) .scores :is(th,td) { padding-block:.85cqw; line-height:1.18; }
+#petrov-screens .weekly-table { margin-bottom:2cqw; }
+#petrov-screens .weekly-winner { margin-block:1cqw; padding:1.2cqw; font-size:4.15cqw; overflow-wrap:anywhere; }
+#petrov-screens .weekly-info:empty { display:none; }
+#petrov-screens .weekly-rules-copy { font-size:clamp(14px,4.7cqw,24px); line-height:1.2; }
+#petrov-screens .weekly-rules-copy p { margin:0 0 2.1cqw; }
+#petrov-screens .weekly-rules-details { font-size:clamp(13px,3.8cqw,20px); line-height:1.24; margin-top:0; }
+#petrov-screens .result-strip { margin-block:2.5cqw; }
+#petrov-screens .game-frame:not(.menu) :is(.field input,.share-sheet textarea,.weekly-award-actions textarea) {
+  color:#fff0d4;
+  background:#27120d;
+  border:1px solid var(--order-border);
+}
+#petrov-screens .ranking-order {
+  width:clamp(36cqw,calc(62dvh - 54cqw),60cqw);
+  margin:1cqw auto 1.8cqw;
+  filter:drop-shadow(0 1.2cqw 1.2cqw #160705);
+}
+#petrov-screens .ranking-order-caption { width:17cqw; color:#f8cb8f; }
+#petrov-screens .weekly-art { max-height:clamp(55cqw,48dvh,86cqw); }
+#petrov-screens .weekly-award-actions:has(textarea:not([hidden])) .game-action { min-height:10cqw; }
+#petrov-screens .paper:has(.weekly-award-actions textarea:not([hidden])) .weekly-art { max-height:32dvh; }
+#petrov-screens .weekly-award-actions textarea { height:20cqw; min-height:0; resize:none; }
+#petrov-screens .over .stage { padding-block-start:5cqw; }
+#petrov-screens .over-title { margin:0; color:#ffde9e; -webkit-text-stroke-color:#3a1a0e; }
+#petrov-screens .over .score-paper { padding-block:2.5cqw; }
+#petrov-screens .over .petrov-hit { opacity:.64; }
+#petrov-screens .game-frame:not(.menu) .share-sheet {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  box-sizing:border-box;
+  padding:12px;
+  background:var(--order-background);
+}
+#petrov-screens .share-sheet[open] { display:grid; align-content:center; }
+#petrov-screens .share-sheet > * { width:min(100%,440px); margin-inline:auto; }
+#petrov-screens .share-sheet .dismiss { margin:0; }
+#petrov-screens .share-sheet::backdrop { background:#211006; }
+@media (max-aspect-ratio:4/5), (max-height:740px) {
+  #petrov-screens :is(.board,[data-screen="weekly"]) .nav-exit {
+    position:absolute;
+    inset-inline-start:5.3cqw;
+    top:clamp(10px,2.7cqw,16px);
+    width:10cqw;
+    min-width:32px;
+    font-size:0;
+  }
+  #petrov-screens :is(.board,[data-screen="weekly"]) .nav-exit::after { content:"←"; font-size:5.3cqw; }
+  #petrov-screens :is(.board,[data-screen="weekly"]) .paper h3 {
+    display:grid;
+    align-items:center;
+    min-height:11cqw;
+    padding-inline:11cqw;
+    text-align:center;
+    font-size:clamp(17px,5.5cqw,30px);
+    white-space:nowrap;
+  }
+  #petrov-screens :is(.board,.championship) .scores td { font-size:4.7cqw; }
+}
+@media (max-height:580px) {
+  #petrov-screens .paper:has(.weekly-award-actions textarea:not([hidden])) .weekly-art { max-height:30dvh; }
+  #petrov-screens .weekly-award-actions { margin-top:1.55cqw; gap:1.65cqw; }
+}
+@media (max-height:700px) {
+  #petrov-screens :is(.board,[data-screen="weekly"]) .scores :is(th,td) { padding-block:.55cqw; }
+  #petrov-screens :is(.board,[data-screen="weekly"]) .ranking-tabs { margin-block:1.35cqw; }
+  #petrov-screens [data-screen="weekly"] .weekly-table { margin-bottom:1.25cqw; }
 }
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
