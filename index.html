@@ -578,7 +578,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   aspect-ratio:1;
   filter:drop-shadow(0 2px 3px #1c0d09);
 }
-#petrov-screens :is(.menu-order-cutout,.weekly-order-feature) img {
+#petrov-screens :is(.menu-order-cutout,.ranking-order) img {
   position:absolute;
   left:-18%;
   top:-4%;
@@ -629,7 +629,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
 #petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
 #petrov-screens .weekly-title { margin:2cqw 0; font-size:6cqw; }
-#petrov-screens .weekly-order-feature {
+#petrov-screens .ranking-order {
   position:relative;
   display:block;
   width:47cqw;
@@ -771,6 +771,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <button type="button" class="game-action small" data-action="weekly">Неделя</button>
           <button type="button" class="game-action small" data-action="board" aria-current="page">За всё время</button>
         </nav>
+        <picture class="ranking-order">
+          <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+          <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+        </picture>
         <p data-board-status class="lead" role="status" hidden></p>
         <button type="button" data-action="reload-board" class="game-action small" hidden>Обновить</button>
         <table class="scores" aria-label="Двадцать лучших результатов" hidden>
@@ -800,7 +804,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <button type="button" class="game-action small" data-action="weekly" aria-current="page">Неделя</button>
           <button type="button" class="game-action small" data-action="board">За всё время</button>
         </nav>
-        <picture class="weekly-order-feature">
+        <picture class="ranking-order">
           <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
           <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
         </picture>
