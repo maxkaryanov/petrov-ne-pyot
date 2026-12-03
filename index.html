@@ -1710,42 +1710,26 @@ function drawHUD() {
   ctx.globalAlpha = 1;
 }
 function drawWillMeter(value) {
-  const centerX = 214, centerY = 45;
-  const start = -Math.PI * .92, sweep = Math.PI * .84;
-  const range = Math.max(0, Math.min(1, value / 100));
+  const x = 136, y = 27, width = 115, height = 14;
+  const percent = Math.max(0, Math.min(100, value));
+  const color = `hsl(${percent * 1.24}, 82%, 64%)`;
   ctx.fillStyle = '#2c2118';
-  rr(147, 20, 134, 28, 5);
+  rr(130, 20, 169, 28, 5);
   ctx.fill();
-  const dial = ctx.createLinearGradient(0, 22, 0, 46);
-  dial.addColorStop(0, '#fbe5a6');
-  dial.addColorStop(1, '#d69646');
-  rr(150, 23, 128, 22, 3);
-  ctx.fillStyle = dial;
+  rr(x, y, width, height, 3);
+  ctx.fillStyle = '#533e30';
   ctx.fill();
   ctx.save();
   ctx.clip();
-  const point = (angle, distance) => [centerX + Math.cos(angle) * distance * 2.6, centerY + Math.sin(angle) * distance];
-  for (let i = 0; i <= 8; i++) {
-    const angle = start + sweep * i / 8;
-    ctx.beginPath();
-    ctx.moveTo(...point(angle, 19.5));
-    ctx.lineTo(...point(angle, 15.5));
-    ctx.strokeStyle = i <= 2 ? '#9a392e' : '#493522';
-    ctx.lineWidth = i % 2 === 0 ? 2 : 1;
-    ctx.stroke();
-  }
-  const angle = start + sweep * range;
-  ctx.beginPath();
-  ctx.moveTo(centerX, centerY);
-  ctx.lineTo(...point(angle, 17.5));
-  ctx.strokeStyle = '#271a11';
-  ctx.lineWidth = 2.8;
-  ctx.stroke();
-  ctx.fillStyle = '#352518';
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, 5, Math.PI, 0);
-  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, width * percent / 100, height);
   ctx.restore();
+
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(`${Math.round(percent)}%`, 293, 34);
 }
 function dim(col) { ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); }
 function title(y) {
