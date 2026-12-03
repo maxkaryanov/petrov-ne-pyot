@@ -1079,7 +1079,9 @@ function music() {
   }
   if (!synth) return;
   if (mNext < AC.currentTime) mNext = AC.currentTime + .05;
-  const bpm = state === 'play' ? lerp(124, 165, Math.min(1, days / 150)) : 110, step = 60 / bpm / 2;
+  const baseBpm = state === 'play' ? lerp(124, 165, Math.min(1, days / 150)) : 110;
+  const bpm = baseBpm * 4 / 3;
+  const step = 60 / bpm / 2;
   while (mNext < AC.currentTime + .2) {
     const bar = (mStep >> 3) % MEL.length, s = mStep & 7;
     const melody = MEL[bar], m = melody[s], r = BASS[bar][s >> 2];
