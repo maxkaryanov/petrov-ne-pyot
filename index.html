@@ -364,20 +364,22 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   #petrov-screens .switch-track::before { transition:none; }
 }
 #petrov-screens .menu .spotlight { bottom:37%; }
-#petrov-screens .menu-score,
-#petrov-screens .menu-stats {
+#petrov-screens .menu-summary {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:.65cqw;
+  margin-top:1.5cqw;
   text-align:left;
-  font-size:4cqw;
+  font-size:2.65cqw;
   font-weight:400;
-  line-height:1.15;
+  line-height:1.2;
+  white-space:nowrap;
   font-variant-numeric:tabular-nums;
   color:#fff0ca;
   text-shadow:0 1px 2px #2b140b;
 }
-#petrov-screens .menu-summary { display:grid; gap:.35cqw; margin-top:1.5cqw; }
-#petrov-screens .menu-score { margin:0; }
-#petrov-screens .menu-score strong { font-weight:inherit; }
-#petrov-screens .menu-stats { display:grid; gap:.35cqw; margin:0; }
+#petrov-screens .menu-summary strong { font-weight:inherit; }
 #petrov-screens .over .stage { padding:15cqw 8cqw 6cqw; gap:3.6cqw; }
 #petrov-screens .over-title {
   margin:0 0 4cqw;
@@ -571,11 +573,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .menu-weekly-link:active { transform:translateY(.4cqw); }
 #petrov-screens .menu-weekly-copy { display:grid; gap:.3cqw; min-width:0; }
-#petrov-screens .menu-weekly-copy .menu-order-name {
-  color:#ffe0a2;
-  font:700 clamp(8px,2.7cqw,14px)/1.2 Georgia,serif;
-  letter-spacing:.025em;
-}
 #petrov-screens .menu-weekly-copy small { color:#ffe0a2; font-size:3.85cqw; font-weight:400; }
 #petrov-screens .menu-order-cutout {
   position:relative;
@@ -677,20 +674,19 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
         </div>
       </div>
       <div class="menu-summary">
-        <p class="menu-score">Личный рекорд <strong data-local-score>0 дн.</strong></p>
-        <p class="menu-stats" aria-live="polite">
-          <span data-menu-games>Сыграно всеми 118 игр</span>
-          <span data-menu-players>Нас уже 32 игрока</span>
-        </p>
+        <span>Твой рекорд <strong data-local-score>0 дн.</strong></span>
+        <span aria-hidden="true">·</span>
+        <span data-menu-games aria-live="polite">Все сыграли 118 игр</span>
+        <span aria-hidden="true">·</span>
+        <span data-menu-players aria-live="polite">Нас уже 32 игрока</span>
       </div>
-      <button type="button" class="menu-weekly-link" data-action="weekly" aria-labelledby="menu-weekly-title" aria-describedby="menu-weekly-order-name">
+      <button type="button" class="menu-weekly-link" data-action="weekly" aria-labelledby="menu-weekly-title">
         <picture class="menu-order-cutout" aria-hidden="true">
           <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
           <img src="./weekly-order.gif" decoding="async" alt="">
         </picture>
         <span class="menu-weekly-copy">
           <span id="menu-weekly-title">Чемпионат недели</span>
-          <span class="menu-order-name" id="menu-weekly-order-name">ОРДЕН ТАКОГО НИКОЛАЯ</span>
           <small data-menu-champion hidden></small>
         </span>
       </button>
@@ -2058,7 +2054,7 @@ const rankings = (() => {
   function showMenuStats(payload) {
     const { games_played: games, players } = payload || {};
     if (![games, players].every(count => Number.isSafeInteger(count) && count >= 0)) return false;
-    gamesLabel.textContent = `Сыграно всеми ${formatStat(games, {one:'игра', few:'игры', many:'игр'})}`;
+    gamesLabel.textContent = `Все сыграли ${formatStat(games, {one:'игру', few:'игры', many:'игр'})}`;
     playersLabel.textContent = `Нас уже ${formatStat(players, {one:'игрок', few:'игрока', many:'игроков'})}`;
     return true;
   }
