@@ -604,6 +604,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   );
 }
 #petrov-screens .championship .stage { padding:5.5cqw; gap:3cqw; overflow:auto; justify-content:safe center; }
+#petrov-screens #petrov-weekly-title { text-align:center; }
 #petrov-screens .ranking-tabs { display:grid; grid-template-columns:1fr 1fr; gap:2cqw; margin:3cqw 0; }
 #petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
 #petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
@@ -852,7 +853,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
         </div>
         <p class="weekly-winner" data-weekly-winner hidden></p>
         <p class="weekly-info" data-weekly-deadline></p>
-        <h4 class="weekly-title">Пятёрка лидеров</h4>
         <p class="weekly-info" data-weekly-status role="status"></p>
         <table class="scores weekly-table" aria-label="Пять лидеров недели" hidden>
           <thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Дни</th></tr></thead>
@@ -1936,7 +1936,7 @@ const rankings = (() => {
   const statsPlurals = new Intl.PluralRules('ru-RU');
   let statsRequest = 0;
   const weekDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'long', year:'numeric'});
-  const weekEndDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'long'});
+  const weekEndDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'2-digit', month:'2-digit'});
   let weeklyData = null;
   let weeklyRequest = 0;
   let weeklyUpdated = 0;
@@ -2023,12 +2023,8 @@ const rankings = (() => {
     menuChampion.textContent = winner ? `${winner.nickname} · ${daysText(winner.score)}` : '';
     menuChampion.hidden = !winner;
     const left = Math.max(0, Date.parse(week_end) - (Date.now() + weeklyClockOffset));
-    const hours = Math.floor(left / 3600000);
-    const remaining = !left ? 'Подводим итоги…' : hours >= 24
-      ? `До итогов: ${Math.floor(hours / 24)} дн. ${hours % 24} ч.`
-      : hours ? `До итогов: ${hours} ч. ${Math.floor(left / 60000) % 60} мин.`
-        : `До итогов: ${Math.max(1, Math.ceil(left / 60000))} мин.`;
-    find('[data-weekly-deadline]').textContent = `${weekEndDate.format(new Date(week_end))}, 17:00 МСК. ${remaining}`;
+    const hours = formatStat(Math.ceil(left / 3600000), {one:'час', few:'часа', many:'часов'});
+    find('[data-weekly-deadline]').textContent = `Итоги недели ${weekEndDate.format(new Date(week_end))} в 17:00. Осталось ${hours}`;
     find('[data-weekly-status]').textContent = leaders.length ? '' : 'На этой неделе пока нет результатов.';
     const list = find('[data-weekly-leaders]');
     list.replaceChildren(...leaders.map((entry, index) => rankingRow(index + 1, entry)));
