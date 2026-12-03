@@ -539,10 +539,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .my-place .rank-score { white-space:nowrap; }
 #petrov-screens .profile .paper { padding:5.3cqw; }
 #petrov-screens .profile .form-stack { margin-top:5cqw; }
-#petrov-screens .profile .email-block { margin-top:4cqw; padding-top:3.8cqw; border-top:1px solid #cdb489; }
-#petrov-screens .email-block .field-note { margin:0 0 2.4cqw; }
-#petrov-screens .email-block button { width:100%; }
-#petrov-screens .success-detail { display:grid; gap:4cqw; margin-top:5cqw; }
 #petrov-screens [hidden] { display:none !important; }
 @media (pointer:coarse) {
   #petrov-screens .game-action, #petrov-screens .dismiss, #petrov-screens .pager button, #petrov-screens .nav-exit { min-height:44px; }
@@ -550,7 +546,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 
 #petrov-game { position:relative; flex:none; }
 #petrov-screens [data-form-status].is-error { color:#8d241e; }
-#petrov-screens .email-block [data-action="login-email"] { margin-top:2.2cqw; }
 #petrov-screens .board .stage, #petrov-screens .profile .stage {
   overflow:auto;
   justify-content:safe center;
@@ -879,35 +874,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <h4 class="weekly-title">Мои награды</h4>
           <p class="weekly-info" data-awards-empty>Награды пока нет.</p>
           <div class="weekly-awards" data-awards-list hidden></div>
-        </div>
-        <div class="email-block">
-          <p class="field-note" data-email-status>Чтобы открыть профиль на другом устройстве.</p>
-          <button type="button" class="game-action small" data-action="link-email">Привязать почту</button>
-          <button type="button" class="game-action small" data-action="login-email">Войти по почте</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section data-screen="email" class="game-frame dialog-bg" aria-labelledby="petrov-email-title" hidden>
-    <div class="stage">
-      <div class="paper">
-        <div class="paper-header">
-          <h3 id="petrov-email-title">Привязать почту</h3>
-          <button type="button" class="dismiss" data-action="profile" aria-label="Назад в профиль"><span aria-hidden="true">×</span></button>
-        </div>
-        <p class="lead" data-email-intro></p>
-        <form id="petrov-email-form" class="form-stack">
-          <div class="field">
-            <label for="petrov-email">Электронная почта</label>
-            <input id="petrov-email" type="email" required maxlength="254" autocomplete="email" placeholder="igrok@example.com">
-          </div>
-          <button type="submit" class="game-action primary">Получить ссылку</button>
-          <p data-form-status class="field-note" role="status" hidden></p>
-        </form>
-        <div class="success-detail" hidden>
-          <p class="field-note" data-email-success role="status"></p>
-          <button type="button" class="game-action" data-action="profile">Назад в профиль</button>
         </div>
       </div>
     </div>
@@ -1753,11 +1719,10 @@ function render() {
   if (state === 'pause') drawPause();
   if (state === 'over') drawOver();
 }
-const PETROV_ONLINE = {"url": "https://vktgykjaxzwnkspnpyct.supabase.co", "key": "sb_publishable_omXcxPRS1maUKRfkNkFXqQ_MOPydehm", "emailEnabled": false, "returnUrl": "https://maxkaryanov.github.io/petrov-ne-pyot/"};
+const PETROV_ONLINE = {"url": "https://vktgykjaxzwnkspnpyct.supabase.co", "key": "sb_publishable_omXcxPRS1maUKRfkNkFXqQ_MOPydehm"};
 class PetrovLeaderboard {
-  constructor(client, redirectUrl) {
+  constructor(client) {
     this.client = client || null;
-    this.redirectUrl = redirectUrl;
     this._guest = null;
   }
 
@@ -1838,33 +1803,6 @@ class PetrovLeaderboard {
     await this.session(true);
     return this._rpc('petrov_set_nickname', { p_nickname: nickname });
   }
-
-  async sendEmail(email, mode) {
-    const auth = this._need().auth;
-    const address = String(email || '').trim();
-    if (!address) throw new Error('Email is required');
-    if (mode === 'link') {
-      const s = await this.session(true);
-      if (s.user && s.user.email) throw new Error('This account already has an email');
-      const { data, error } = await auth.updateUser(
-        { email: address },
-        { emailRedirectTo: this.redirectUrl }
-      );
-      if (error) throw error;
-      return data;
-    }
-    if (mode === 'login') {
-      // Only sends the sign-in link. Any current guest session stays in place
-      // until the person follows the link and the existing account is recovered.
-      const { data, error } = await auth.signInWithOtp({
-        email: address,
-        options: { emailRedirectTo: this.redirectUrl, shouldCreateUser: false }
-      });
-      if (error) throw error;
-      return data;
-    }
-    throw new Error("mode must be 'link' or 'login'");
-  }
 }
 const leaderboardRoot = document.getElementById('petrov-screens');
 leaderboardRoot.style.setProperty('--petrov-bg', 'url("' + SPR.bg.src + '")');
@@ -1896,21 +1834,19 @@ const rankings = (() => {
       auth: { storageKey: 'petrov_supabase_session', flowType: 'implicit' },
     })
     : null;
-  const service = new PetrovLeaderboard(client, PETROV_ONLINE.returnUrl);
+  const service = new PetrovLeaderboard(client);
   let screen = null;
   let gameState = null;
   let activeRun = null;
   let sharing = false;
   let profile = null;
   let profileVersion = 0;
-  let session = null;
   let nickname = load('petrov_nickname') || '';
   let leaders = [];
   let page = 0;
   let boardRequest = 0;
   let boardMessage = '';
   let canReload = false;
-  let emailMode = 'link';
   let localShown = -1;
   let mutedShown;
 
@@ -2188,13 +2124,9 @@ const rankings = (() => {
     if (!service.available) return;
     const version = profileVersion;
     try {
-      session = await service.session();
-      const value = session ? await service.profile() : null;
+      const value = await service.profile();
       if (version === profileVersion) useProfile(value);
-      renderEmailActions();
-    } catch {
-      renderEmailActions();
-    }
+    } catch { /* Сохраняем профиль, загруженный ранее. */ }
   }
 
   function renderRank() {
@@ -2247,18 +2179,6 @@ const rankings = (() => {
     renderBoard();
   }
 
-  function renderEmailActions() {
-    const linked = Boolean(session?.user?.email && !session.user.is_anonymous);
-    const enabled = service.available && PETROV_ONLINE.emailEnabled;
-    const link = find('[data-action="link-email"]');
-    const login = find('[data-action="login-email"]');
-    link.hidden = linked;
-    login.hidden = linked;
-    link.disabled = login.disabled = !enabled;
-    find('[data-email-status]').textContent = linked ? 'Почта привязана.'
-      : enabled ? 'Чтобы открыть профиль на другом устройстве.' : 'Вход по почте пока недоступен.';
-  }
-
   function menu() {
     stopDefeatSound();
     state = 'menu';
@@ -2270,25 +2190,9 @@ const rankings = (() => {
     const form = find('#petrov-profile-form');
     report(form, '');
     find('#petrov-profile-name').value = nickname;
-    renderEmailActions();
     show('profile');
     refreshProfile();
     void refreshWeekly();
-  }
-
-  function openEmail(mode) {
-    emailMode = mode;
-    const form = find('#petrov-email-form');
-    form.hidden = false;
-    form.reset();
-    report(form, '');
-    find('.success-detail').hidden = true;
-    find('[data-email-intro]').hidden = false;
-    find('#petrov-email-title').textContent = mode === 'link' ? 'Привязать почту' : 'Войти по почте';
-    find('[data-email-intro]').textContent = mode === 'link'
-      ? 'Чтобы восстановить ник и рекорд на другом устройстве.'
-      : 'Укажи почту, которую привязал к своему профилю.';
-    show('email');
   }
 
   function renderResult(run) {
@@ -2456,29 +2360,6 @@ const rankings = (() => {
     }
   }
 
-  async function submitEmail(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (form.getAttribute('aria-busy') === 'true' || !PETROV_ONLINE.emailEnabled) return;
-    const mode = emailMode;
-    setBusy(form, true);
-    report(form, '');
-    try {
-      await service.sendEmail(form.querySelector('input').value.trim(), mode);
-      form.reset();
-      form.hidden = true;
-      find('[data-email-intro]').hidden = true;
-      find('#petrov-email-title').textContent = 'Проверь почту';
-      find('[data-email-success]').textContent = mode === 'link'
-        ? 'Открой письмо и подтверди привязку.' : 'Перейди по ссылке из письма, чтобы открыть профиль.';
-      find('.success-detail').hidden = false;
-    } catch {
-      report(form, 'Не удалось отправить ссылку. Проверь адрес и попробуй ещё раз.', true);
-    } finally {
-      setBusy(form, false);
-    }
-  }
-
   const actions = {
     'clean-language': () => {
       noProfanity = !noProfanity;
@@ -2505,8 +2386,6 @@ const rankings = (() => {
     result() { show('result'); },
     previous() { if (page > 0) { page--; renderBoard(); } },
     next() { if ((page + 1) * 5 < leaders.length) { page++; renderBoard(); } },
-    'link-email'() { openEmail('link'); },
-    'login-email'() { openEmail('login'); },
   };
   root.addEventListener('click', event => {
     const control = event.target.closest('button[data-action]');
@@ -2515,7 +2394,6 @@ const rankings = (() => {
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (screen === 'nickname') show('result');
-    else if (screen === 'email') openProfile();
     else if (screen === 'weekly-award') show(awardOrigin);
     else if (screen === 'weekly-rules') openWeekly();
     else if (screen === 'board' || screen === 'profile' || screen === 'weekly') menu();
@@ -2525,7 +2403,6 @@ const rankings = (() => {
   }
   find('#petrov-nickname-form').addEventListener('submit', submitNickname);
   find('#petrov-profile-form').addEventListener('submit', submitProfile);
-  find('#petrov-email-form').addEventListener('submit', submitEmail);
   refreshProfile();
 
   return {
