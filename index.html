@@ -644,6 +644,39 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .weekly-award-actions { display:grid; gap:2.2cqw; margin-top:3cqw; }
 #petrov-screens .weekly-award-actions a { display:grid; place-items:center; text-decoration:none; }
 #petrov-screens .weekly-award-actions textarea { width:100%; min-height:6em; resize:vertical; font:16px/1.3 system-ui,sans-serif; }
+@media (orientation:portrait) {
+  #petrov-screens {
+    top:50%;
+    bottom:auto;
+    height:100dvh;
+    transform:translateY(-50%);
+  }
+  #petrov-screens :is(.board,.profile,.championship) .stage { padding-block:3.2cqw; gap:2.4cqw; }
+  #petrov-screens :is(.board,.profile,.championship) .paper { padding-block:3.6cqw; }
+  #petrov-screens .paper h3 { font-size:clamp(21px,7.3cqw,38px); }
+  #petrov-screens .ranking-order { width:clamp(28cqw,calc(48dvh - 55cqw),47cqw); margin-block:1.2cqw 1.8cqw; }
+  #petrov-screens .ranking-tabs { margin-block:2cqw; }
+  #petrov-screens .scores { margin-top:1.8cqw; }
+  #petrov-screens .scores :is(th,td) { padding-block:.85cqw; line-height:1.18; }
+  #petrov-screens .weekly-table { margin-bottom:2cqw; }
+  #petrov-screens .weekly-winner { margin-block:1cqw; padding:1.2cqw; font-size:4.15cqw; overflow-wrap:anywhere; }
+  #petrov-screens .weekly-title { margin-block:1.15cqw; }
+  #petrov-screens .weekly-info:empty { display:none; }
+  #petrov-screens .weekly-rules-copy { font-size:clamp(14px,4.7cqw,24px); line-height:1.2; }
+  #petrov-screens .weekly-rules-copy p { margin:0 0 2.1cqw; }
+  #petrov-screens .weekly-rules-details { font-size:clamp(13px,3.8cqw,20px); line-height:1.24; margin-top:0; }
+  #petrov-screens .profile .form-stack, #petrov-screens .profile .weekly-awards { margin-top:2.7cqw; }
+  #petrov-screens .profile .weekly-awards .weekly-awards { margin-top:0; }
+  #petrov-screens .weekly-art { max-height:60cqw; }
+  #petrov-screens .weekly-award-actions textarea { min-height:0; height:21cqw; resize:none; }
+  #petrov-screens .menu .petrov-idle { top:clamp(28cqw,20%,33cqw); }
+  #petrov-screens .menu:has([data-win-notice]:not([hidden])) .stage { gap:1.5cqw; }
+  #petrov-screens .over .stage { padding-block:9cqw 4cqw; gap:2.7cqw; }
+  #petrov-screens .over-title { font-size:14cqw; }
+  #petrov-screens .over-actions { gap:2.2cqw; }
+  #petrov-screens .share-sheet { max-height:calc(100dvh - 24px); }
+  #petrov-screens .share-sheet textarea { min-height:6em; resize:none; }
+}
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
   <p class="boot-note" id="petrov-boot-note">Иногда тупит инет или сервак. Чутка погодите</p>
@@ -836,12 +869,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
             <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
           </picture>
         </div>
-        <p>Каждую неделю мы проводим чемпионат и награждаем победителей. Итоги недели подводим каждую субботу в 17:00.</p>
-        <p>Победитель получает призы от бара и спонсоров и «Орден такого Николая», который будет отображаться рядом с ником в общем рейтинге.</p>
-        <ul class="weekly-rules-details">
-          <li>Время московское. Новый зачёт начинается сразу после подведения итогов.</li>
-          <li>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</li>
-        </ul>
+        <div class="weekly-rules-copy">
+          <p>Каждую неделю мы проводим чемпионат и награждаем победителей. Итоги недели подводим каждую субботу в 17:00.</p>
+          <p>Победитель получает призы от бара и спонсоров и «Орден такого Николая», который будет отображаться рядом с ником в общем рейтинге.</p>
+          <ul class="weekly-rules-details">
+            <li>Время московское. Новый зачёт начинается сразу после подведения итогов.</li>
+            <li>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -884,6 +919,11 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <h4 class="weekly-title">Мои награды</h4>
           <p class="weekly-info" data-awards-empty>Награды пока нет.</p>
           <div class="weekly-awards" data-awards-list hidden></div>
+          <div class="pager" data-awards-pager hidden>
+            <button type="button" data-action="previous-award" aria-label="Предыдущая награда">‹</button>
+            <span data-awards-page aria-live="polite"></span>
+            <button type="button" data-action="next-award" aria-label="Следующая награда">›</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1896,6 +1936,7 @@ const rankings = (() => {
   let weeklyTimer = 0;
   let viewedAward = null;
   let awardOrigin = 'profile';
+  let awardPage = 0;
   let awardFile;
 
   function formatStat(count, forms) {
@@ -1932,6 +1973,37 @@ const rankings = (() => {
     return row;
   }
 
+  function renderProfileAwards(awards) {
+    const list = find('[data-awards-list]');
+    list.hidden = !awards.length;
+    find('[data-awards-empty]').hidden = Boolean(awards.length);
+    find('[data-awards-pager]').hidden = awards.length < 2;
+    if (!awards.length) {
+      awardPage = 0;
+      list.replaceChildren();
+      return;
+    }
+    awardPage = Math.min(awardPage, awards.length - 1);
+    const award = awards[awardPage];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'game-action small';
+    button.textContent = `🏅 Орден такого Николая · ${weekDate.format(new Date(award.week_end))}`;
+    button.addEventListener('click', () => openAward(award, 'profile', true));
+    list.replaceChildren(button);
+    find('[data-awards-page]').textContent = `${awardPage + 1} из ${awards.length}`;
+    find('[data-action="previous-award"]').disabled = awardPage === 0;
+    find('[data-action="next-award"]').disabled = awardPage === awards.length - 1;
+  }
+
+  function changeAwardPage(offset) {
+    const awards = weeklyData?.awards;
+    const next = awardPage + offset;
+    if (!awards || next < 0 || next >= awards.length) return;
+    awardPage = next;
+    renderProfileAwards(awards);
+  }
+
   function renderWeekly() {
     if (!weeklyData) return;
     const { winner, leaders, awards, week_end } = weeklyData;
@@ -1953,17 +2025,7 @@ const rankings = (() => {
     const list = find('[data-weekly-leaders]');
     list.replaceChildren(...leaders.map((entry, index) => rankingRow(index + 1, entry)));
     list.closest('table').hidden = !leaders.length;
-    const awardList = find('[data-awards-list]');
-    awardList.hidden = !awards.length;
-    find('[data-awards-empty]').hidden = Boolean(awards.length);
-    awardList.replaceChildren(...awards.map(award => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'game-action small';
-      button.textContent = `🏅 Орден такого Николая · ${weekDate.format(new Date(award.week_end))}`;
-      button.addEventListener('click', () => openAward(award, 'profile', true));
-      return button;
-    }));
+    renderProfileAwards(awards);
     find('[data-win-notice]').hidden = !awards[0] || load('petrov_seen_weekly_award') === awards[0].week_end;
   }
 
@@ -2418,6 +2480,8 @@ const rankings = (() => {
     'weekly-rules'() { show('weekly-rules'); },
     'own-award'() { openAward(weeklyData?.awards[0], 'menu', true); },
     'award-back'() { show(awardOrigin); },
+    'previous-award'() { changeAwardPage(-1); },
+    'next-award'() { changeAwardPage(1); },
     'share-award': shareAward,
     save: saveResult,
     share: shareResult,
