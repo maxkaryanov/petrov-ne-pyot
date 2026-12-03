@@ -673,7 +673,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   #petrov-screens .share-sheet { max-height:calc(100dvh - 24px); }
   #petrov-screens .share-sheet textarea { min-height:6em; resize:none; }
 }
-#petrov-screens:has(.game-frame:not(.menu):not([hidden])) {
+#petrov-screens:has(.full-page:not([hidden])) {
   --order-background:
     radial-gradient(ellipse at 70% 22%,#88441a44,transparent 54%),
     radial-gradient(ellipse at 21% 76%,#6b311d55,transparent 58%),
@@ -687,7 +687,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   transform:none;
   background:var(--order-background);
 }
-#petrov-screens .game-frame:not(.menu) {
+#petrov-screens .full-page {
   --ink:var(--order-text);
   --paper-light:var(--order-text);
   --soft-ink:#e0bd94;
@@ -697,27 +697,27 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   margin-inline:auto;
   background:none;
 }
-#petrov-screens .game-frame:not(.menu)::before { background:none; backdrop-filter:none; }
-#petrov-screens .game-frame:not(.menu) .stage {
+#petrov-screens .full-page::before { background:none; backdrop-filter:none; }
+#petrov-screens .full-page .stage {
   padding:clamp(10px,2.7cqw,16px) 5.3cqw;
   gap:2.1cqw;
 }
-#petrov-screens :is(.board,.profile,.championship) .stage { justify-content:flex-start; }
-#petrov-screens .game-frame:not(.menu) .paper {
+#petrov-screens .full-page:is(.profile,.championship) .stage { justify-content:flex-start; }
+#petrov-screens .full-page .paper {
   padding:0;
   border:0;
   border-radius:0;
   background:none;
   box-shadow:none;
 }
-#petrov-screens .game-frame:not(.menu) .paper h3 {
+#petrov-screens .full-page .paper h3 {
   color:#ffe2ae;
   font:700 clamp(20px,7cqw,36px)/1.07 Georgia,serif;
   letter-spacing:-.03em;
   text-wrap:balance;
   text-shadow:0 2px 6px #150705;
 }
-#petrov-screens .game-frame:not(.menu) :is(.weekly-winner,.result-strip) {
+#petrov-screens .full-page .result-strip {
   color:#ffddb0;
   background:#27100db8;
   border-color:var(--order-border);
@@ -734,17 +734,17 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .weekly-rules-copy p { margin:0 0 2.1cqw; }
 #petrov-screens .weekly-rules-details { font-size:clamp(13px,3.8cqw,20px); line-height:1.24; margin-top:0; }
 #petrov-screens .result-strip { margin-block:2.5cqw; }
-#petrov-screens .game-frame:not(.menu) :is(.field input,.share-sheet textarea,.weekly-award-actions textarea) {
+#petrov-screens .full-page :is(.field input,.share-sheet textarea,.weekly-award-actions textarea) {
   color:#fff0d4;
   background:#27120d;
   border:1px solid var(--order-border);
 }
-#petrov-screens .ranking-order {
+#petrov-screens .full-page .ranking-order {
   width:clamp(36cqw,calc(62dvh - 54cqw),60cqw);
   margin:1cqw auto 1.8cqw;
   filter:drop-shadow(0 1.2cqw 1.2cqw #160705);
 }
-#petrov-screens .ranking-order-caption { width:17cqw; color:#f8cb8f; }
+#petrov-screens .full-page .ranking-order-caption { width:17cqw; color:#f8cb8f; }
 #petrov-screens .weekly-art { max-height:clamp(55cqw,48dvh,86cqw); }
 #petrov-screens .weekly-award-actions:has(textarea:not([hidden])) .game-action { min-height:10cqw; }
 #petrov-screens .paper:has(.weekly-award-actions textarea:not([hidden])) .weekly-art { max-height:32dvh; }
@@ -753,7 +753,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .over-title { margin:0; color:#ffde9e; -webkit-text-stroke-color:#3a1a0e; }
 #petrov-screens .over .score-paper { padding-block:2.5cqw; }
 #petrov-screens .over .petrov-hit { opacity:.64; }
-#petrov-screens .game-frame:not(.menu) .share-sheet {
+#petrov-screens .full-page .share-sheet {
   position:fixed;
   inset:0;
   width:100%;
@@ -770,25 +770,12 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .share-sheet .dismiss { margin:0; }
 #petrov-screens .share-sheet::backdrop { background:#211006; }
 @media (max-aspect-ratio:4/5), (max-height:740px) {
-  #petrov-screens :is(.board,[data-screen="weekly"]) .nav-exit {
-    position:absolute;
-    inset-inline-start:5.3cqw;
-    top:clamp(10px,2.7cqw,16px);
-    width:10cqw;
-    min-width:32px;
-    font-size:0;
-  }
-  #petrov-screens :is(.board,[data-screen="weekly"]) .nav-exit::after { content:"←"; font-size:5.3cqw; }
-  #petrov-screens :is(.board,[data-screen="weekly"]) .paper h3 {
-    display:grid;
-    align-items:center;
-    min-height:11cqw;
-    padding-inline:11cqw;
-    text-align:center;
-    font-size:clamp(17px,5.5cqw,30px);
-    white-space:nowrap;
-  }
   #petrov-screens :is(.board,.championship) .scores td { font-size:4.7cqw; }
+}
+@media (orientation:landscape) and (max-height:740px) {
+  #petrov-screens :is(.board,[data-screen="weekly"]) .stage { padding-block:3.2cqw; gap:2.4cqw; }
+  #petrov-screens :is(.board,[data-screen="weekly"]) .paper { padding-block:3.6cqw; }
+  #petrov-screens :is(.board,[data-screen="weekly"]) .ranking-order { width:32cqw; margin-block:1.2cqw 1.8cqw; }
 }
 @media (max-height:580px) {
   #petrov-screens .paper:has(.weekly-award-actions textarea:not([hidden])) .weekly-art { max-height:30dvh; }
@@ -857,7 +844,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
-  <section data-screen="result" class="game-frame over" aria-label="Итог партии" hidden>
+  <section data-screen="result" class="game-frame over full-page" aria-label="Итог партии" hidden>
     <div class="petrov-hit" aria-hidden="true"></div>
     <div class="stage">
       <h2 class="over-title">Попали!</h2>
@@ -893,7 +880,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
-  <section data-screen="nickname" class="game-frame dialog-bg" aria-labelledby="petrov-save-title" hidden>
+  <section data-screen="nickname" class="game-frame dialog-bg full-page" aria-labelledby="petrov-save-title" hidden>
     <div class="stage">
       <div class="paper">
         <div class="paper-header">
@@ -978,7 +965,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
-  <section data-screen="weekly-rules" class="game-frame championship" aria-labelledby="petrov-weekly-rules-title" hidden>
+  <section data-screen="weekly-rules" class="game-frame championship full-page" aria-labelledby="petrov-weekly-rules-title" hidden>
     <div class="stage">
       <button type="button" class="nav-exit" data-action="weekly">← Неделя</button>
       <div class="paper">
@@ -1002,7 +989,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
-  <section data-screen="weekly-award" class="game-frame championship" aria-labelledby="petrov-weekly-award-title" hidden>
+  <section data-screen="weekly-award" class="game-frame championship full-page" aria-labelledby="petrov-weekly-award-title" hidden>
     <div class="stage">
       <button type="button" class="nav-exit" data-action="award-back">← Назад</button>
       <div class="paper">
@@ -1022,7 +1009,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
-  <section data-screen="profile" class="game-frame profile" aria-labelledby="petrov-profile-title" hidden>
+  <section data-screen="profile" class="game-frame profile full-page" aria-labelledby="petrov-profile-title" hidden>
     <div class="stage">
       <button type="button" class="nav-exit" data-action="menu">← Меню</button>
       <div class="paper">
