@@ -583,7 +583,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   aspect-ratio:1;
   filter:drop-shadow(0 2px 3px #1c0d09);
 }
-#petrov-screens .menu-order-cutout img {
+#petrov-screens :is(.menu-order-cutout,.weekly-order-feature) img {
   position:absolute;
   left:-18%;
   top:-4%;
@@ -634,6 +634,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
 #petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
 #petrov-screens .weekly-title { margin:2cqw 0; font-size:6cqw; }
+#petrov-screens .weekly-order-feature {
+  position:relative;
+  display:block;
+  width:47cqw;
+  aspect-ratio:1;
+  margin:2.5cqw auto 3.2cqw;
+  filter:drop-shadow(0 1.2cqw 1.2cqw #4d301a80);
+}
 #petrov-screens .weekly-winner { margin:2cqw 0; padding:2cqw; border-left:.8cqw solid #a17335; background:#fff0c575; }
 #petrov-screens .weekly-info { margin:2cqw 0; font-size:4.6cqw; }
 #petrov-screens .weekly-table { margin-bottom:3cqw; }
@@ -792,17 +800,15 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="stage">
       <button type="button" class="nav-exit" data-action="menu">← Меню</button>
       <div class="paper">
-        <div class="weekly-heading">
-          <h3 id="petrov-weekly-title">Чемпионат недели</h3>
-          <picture class="weekly-emblem">
-            <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
-            <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
-          </picture>
-        </div>
+        <h3 id="petrov-weekly-title">Чемпионат недели</h3>
         <nav class="ranking-tabs" aria-label="Рейтинги">
           <button type="button" class="game-action small" data-action="weekly" aria-current="page">Неделя</button>
           <button type="button" class="game-action small" data-action="board">За всё время</button>
         </nav>
+        <picture class="weekly-order-feature">
+          <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+          <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+        </picture>
         <p class="weekly-winner" data-weekly-winner hidden></p>
         <p class="weekly-info" data-weekly-deadline></p>
         <h4 class="weekly-title">Пятёрка лидеров</h4>
