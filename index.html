@@ -539,6 +539,22 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   justify-content:safe center;
 }
 #petrov-screens .game-frame h2 { margin-block-start:0; }
+#petrov-screens .menu .weekly-shortcut { min-height:8.5cqw; font-size:4cqw; }
+#petrov-screens .championship .stage { padding:5.5cqw; gap:3cqw; overflow:auto; justify-content:safe center; }
+#petrov-screens .ranking-tabs { display:grid; grid-template-columns:1fr 1fr; gap:2cqw; margin:3cqw 0; }
+#petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
+#petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
+#petrov-screens .weekly-title { margin:2cqw 0; font-size:6cqw; }
+#petrov-screens .weekly-winner { margin:2cqw 0; padding:2cqw; border-left:.8cqw solid #a17335; background:#fff0c575; }
+#petrov-screens .weekly-info { margin:2cqw 0; font-size:4.6cqw; }
+#petrov-screens .weekly-table { margin-bottom:3cqw; }
+#petrov-screens .winner-icon { margin-left:.45em; border:0; padding:0 .2em; background:none; cursor:pointer; }
+#petrov-screens .profile .weekly-awards { display:grid; gap:2.4cqw; margin-top:4cqw; }
+#petrov-screens .weekly-awards .game-action { font-size:4.5cqw; }
+#petrov-screens .weekly-art { display:block; width:100%; max-height:72cqw; object-fit:contain; border-radius:1.75cqw; }
+#petrov-screens .weekly-award-actions { display:grid; gap:2.2cqw; margin-top:3cqw; }
+#petrov-screens .weekly-award-actions a { display:grid; place-items:center; text-decoration:none; }
+#petrov-screens .weekly-award-actions textarea { width:100%; min-height:6em; resize:vertical; font:16px/1.3 system-ui,sans-serif; }
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
   <p class="boot-note" id="petrov-boot-note">Иногда тупит инет или сервак. Чутка погодите</p>
@@ -582,6 +598,8 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <span data-menu-players>Нас уже 32 игрока</span>
         </p>
       </div>
+      <button type="button" class="game-action weekly-shortcut" data-action="weekly">Чемпионат недели</button>
+      <button type="button" class="game-action primary weekly-shortcut" data-action="own-award" data-win-notice hidden>Ты выиграл чемпионат недели!</button>
     </div>
   </section>
 
@@ -647,6 +665,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
       <button type="button" class="nav-exit" data-action="menu">← Меню</button>
       <div class="paper">
         <h3 id="petrov-board-title">Таблица рекордов</h3>
+        <nav class="ranking-tabs" aria-label="Рейтинги">
+          <button type="button" class="game-action small" data-action="weekly">Неделя</button>
+          <button type="button" class="game-action small" data-action="board" aria-current="page">За всё время</button>
+        </nav>
         <p data-board-status class="lead" role="status" hidden></p>
         <button type="button" data-action="reload-board" class="game-action small" hidden>Обновить</button>
         <table class="scores" aria-label="Двадцать лучших результатов" hidden>
@@ -667,6 +689,61 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     </div>
   </section>
 
+  <section data-screen="weekly" class="game-frame championship" aria-labelledby="petrov-weekly-title" hidden>
+    <div class="stage">
+      <button type="button" class="nav-exit" data-action="menu">← Меню</button>
+      <div class="paper">
+        <h3 id="petrov-weekly-title">Чемпионат недели</h3>
+        <nav class="ranking-tabs" aria-label="Рейтинги">
+          <button type="button" class="game-action small" data-action="weekly" aria-current="page">Неделя</button>
+          <button type="button" class="game-action small" data-action="board">За всё время</button>
+        </nav>
+        <p class="weekly-winner" data-weekly-winner hidden></p>
+        <p class="weekly-info" data-weekly-deadline></p>
+        <h4 class="weekly-title">Пятёрка лидеров</h4>
+        <p class="weekly-info" data-weekly-status role="status"></p>
+        <table class="scores weekly-table" aria-label="Пять лидеров недели" hidden>
+          <thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Дни</th></tr></thead>
+          <tbody data-weekly-leaders></tbody>
+        </table>
+        <button type="button" class="game-action small" data-action="weekly-rules">Условия чемпионата</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-screen="weekly-rules" class="game-frame championship" aria-labelledby="petrov-weekly-rules-title" hidden>
+    <div class="stage">
+      <button type="button" class="nav-exit" data-action="weekly">← Неделя</button>
+      <div class="paper">
+        <h3 id="petrov-weekly-rules-title">Условия чемпионата</h3>
+        <p>Каждую неделю мы проводим чемпионат и награждаем победителей. Итоги недели подводим каждую субботу в 17:00.</p>
+        <p class="weekly-info">Время московское. Новый зачёт начинается сразу после подведения итогов.</p>
+        <p>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</p>
+        <p>Победитель получает «Орден такого Николая» и медаль рядом с ником в общем рейтинге.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-screen="weekly-award" class="game-frame championship" aria-labelledby="petrov-weekly-award-title" hidden>
+    <div class="stage">
+      <button type="button" class="nav-exit" data-action="award-back">← Назад</button>
+      <div class="paper">
+        <h3 id="petrov-weekly-award-title">Орден такого Николая</h3>
+        <p class="weekly-info" data-award-caption></p>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+          <img class="weekly-art" alt="Орден с портретом Петрова и синим неоновым нимбом" decoding="async">
+        </picture>
+        <div class="weekly-award-actions" data-award-actions hidden>
+          <button type="button" class="game-action primary" data-action="share-award">Поделиться</button>
+          <a class="game-action" href="./weekly-order.jpg" download="Орден такого Николая.jpg">Скачать JPG</a>
+          <textarea data-award-copy aria-label="Текст для публикации" readonly hidden></textarea>
+          <p class="weekly-info" data-award-status role="status" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section data-screen="profile" class="game-frame profile" aria-labelledby="petrov-profile-title" hidden>
     <div class="stage">
       <button type="button" class="nav-exit" data-action="menu">← Меню</button>
@@ -681,6 +758,11 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <button type="submit" class="game-action">Сохранить ник</button>
           <p data-form-status class="field-note" role="status" hidden></p>
         </form>
+        <div class="weekly-awards">
+          <h4 class="weekly-title">Мои награды</h4>
+          <p class="weekly-info" data-awards-empty>Награды пока нет.</p>
+          <div class="weekly-awards" data-awards-list hidden></div>
+        </div>
         <div class="email-block">
           <p class="field-note" data-email-status>Чтобы открыть профиль на другом устройстве.</p>
           <button type="button" class="game-action small" data-action="link-email">Привязать почту</button>
@@ -1535,6 +1617,9 @@ class PetrovLeaderboard {
   board() {
     return this._rpc('petrov_board');
   }
+  weekly() {
+    return this._rpc('petrov_weekly');
+  }
 
   async profile() {
     if (!(await this.session())) return null;
@@ -1637,10 +1722,176 @@ const rankings = (() => {
   const statsNumbers = new Intl.NumberFormat('ru-RU');
   const statsPlurals = new Intl.PluralRules('ru-RU');
   let statsRequest = 0;
+  const weekDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'long', year:'numeric'});
+  const weekEndDate = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', day:'numeric', month:'long'});
+  let weeklyData = null;
+  let weeklyRequest = 0;
+  let weeklyUpdated = 0;
+  let weeklyClockOffset = 0;
+  let weeklyTimer = 0;
+  let viewedAward = null;
+  let awardOrigin = 'profile';
+  let awardFile;
 
   function formatStat(count, forms) {
     const form = forms[statsPlurals.select(count)] || forms.many;
     return `${statsNumbers.format(count)} ${form}`;
+  }
+
+  function daysText(days) {
+    return formatStat(days, {one:'день', few:'дня', many:'дней'});
+  }
+
+  function awardCaption(award) {
+    return `${award.nickname} · ${daysText(award.score)} · ${weekDate.format(new Date(award.week_end))}`;
+  }
+
+  function rankingRow(rank, entry, own = false) {
+    const row = document.createElement('tr');
+    row.classList.toggle('leader', rank === 1);
+    row.classList.toggle('own-score', own);
+    for (const value of [rank, entry.nickname, entry.score]) {
+      row.insertCell().textContent = value;
+    }
+    if (entry.champion_week) {
+      const badge = document.createElement('button');
+      badge.type = 'button';
+      badge.className = 'winner-icon';
+      badge.textContent = '🏅';
+      const label = `Победитель чемпионата · ${weekDate.format(new Date(entry.champion_week))}`;
+      badge.title = label;
+      badge.setAttribute('aria-label', label);
+      badge.addEventListener('click', () => openAward({nickname:entry.nickname, week_end:entry.champion_week}, 'board'));
+      row.cells[1].append(badge);
+    }
+    return row;
+  }
+
+  function renderWeekly() {
+    if (!weeklyData) return;
+    const { winner, leaders, awards, week_end } = weeklyData;
+    const champion = winner ? `🏅 Чемпион недели — ${winner.nickname}, ${daysText(winner.score)}` : '';
+    const highlight = find('[data-weekly-winner]');
+    highlight.hidden = !champion;
+    highlight.textContent = champion;
+    find('.menu [data-action="weekly"]').textContent = champion || 'Чемпионат недели';
+    const left = Math.max(0, Date.parse(week_end) - (Date.now() + weeklyClockOffset));
+    const hours = Math.floor(left / 3600000);
+    const remaining = !left ? 'Подводим итоги…' : hours >= 24
+      ? `До итогов: ${Math.floor(hours / 24)} дн. ${hours % 24} ч.`
+      : hours ? `До итогов: ${hours} ч. ${Math.floor(left / 60000) % 60} мин.`
+        : `До итогов: ${Math.max(1, Math.ceil(left / 60000))} мин.`;
+    find('[data-weekly-deadline]').textContent = `${weekEndDate.format(new Date(week_end))}, 17:00 МСК. ${remaining}`;
+    find('[data-weekly-status]').textContent = leaders.length ? '' : 'На этой неделе пока нет результатов.';
+    const list = find('[data-weekly-leaders]');
+    list.replaceChildren(...leaders.map((entry, index) => rankingRow(index + 1, entry)));
+    list.closest('table').hidden = !leaders.length;
+    const awardList = find('[data-awards-list]');
+    awardList.hidden = !awards.length;
+    find('[data-awards-empty]').hidden = Boolean(awards.length);
+    awardList.replaceChildren(...awards.map(award => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'game-action small';
+      button.textContent = `🏅 Орден такого Николая · ${weekDate.format(new Date(award.week_end))}`;
+      button.addEventListener('click', () => openAward(award, 'profile', true));
+      return button;
+    }));
+    find('[data-win-notice]').hidden = !awards[0] || load('petrov_seen_weekly_award') === awards[0].week_end;
+  }
+
+  async function refreshWeekly() {
+    const request = ++weeklyRequest;
+    clearTimeout(weeklyTimer);
+    if (!weeklyData) find('[data-weekly-status]').textContent = 'Загружаем чемпионат…';
+    try {
+      const result = await service.weekly();
+      if (request !== weeklyRequest) return;
+      if (!result || !Array.isArray(result.leaders) || !Array.isArray(result.awards) || !Number.isFinite(Date.parse(result.week_end))) throw new Error('Invalid weekly response');
+      weeklyUpdated = Date.now();
+      weeklyClockOffset = Date.parse(result.now) - weeklyUpdated;
+      weeklyData = result;
+      renderWeekly();
+    } catch {
+      if (request === weeklyRequest && !weeklyData) {
+        find('[data-weekly-status]').textContent = 'Не удалось загрузить чемпионат. Попробуй открыть вкладку ещё раз.';
+        find('[data-awards-empty]').textContent = 'Не удалось загрузить награды.';
+      }
+    } finally {
+      if (request === weeklyRequest && weeklyData) {
+        const delay = Math.min(60000, Math.max(1000, Date.parse(weeklyData.week_end) - (Date.now() + weeklyClockOffset)));
+        weeklyTimer = setTimeout(tickWeekly, delay);
+      }
+    }
+  }
+
+  function tickWeekly() {
+    if (!weeklyData || !['menu','weekly','profile'].includes(screen) || document.hidden) return;
+    if (Date.now() - weeklyUpdated >= 60000 || Date.now() + weeklyClockOffset >= Date.parse(weeklyData.week_end)) {
+      void refreshWeekly();
+    } else {
+      renderWeekly();
+      weeklyTimer = setTimeout(tickWeekly, 30000);
+    }
+  }
+
+  function openWeekly() {
+    show('weekly');
+    void refreshWeekly();
+  }
+
+  function openAward(award, origin, owned = false) {
+    if (!award) return;
+    viewedAward = award;
+    awardOrigin = origin;
+    const caption = Number.isInteger(award.score) ? awardCaption(award)
+      : `${award.nickname} · ${weekDate.format(new Date(award.week_end))}`;
+    find('[data-award-caption]').textContent = caption;
+    const art = find('.weekly-art');
+    if (!art.getAttribute('src')) art.src = './weekly-order.gif';
+    find('[data-award-actions]').hidden = !owned;
+    find('[data-award-copy]').hidden = true;
+    find('[data-award-status]').hidden = true;
+    if (owned) {
+      if (weeklyData?.awards[0]?.week_end === award.week_end) save('petrov_seen_weekly_award', award.week_end);
+      find('[data-win-notice]').hidden = true;
+      if (!awardFile) {
+        fetch('./weekly-order.jpg').then(response => {
+          if (!response.ok) throw new Error('Award unavailable');
+          return response.blob();
+        }).then(blob => { awardFile = new File([blob], 'Орден такого Николая.jpg', {type:'image/jpeg'}); }).catch(() => {});
+      }
+    }
+    show('weekly-award');
+  }
+
+  async function shareAward() {
+    if (screen !== 'weekly-award' || find('[data-award-actions]').hidden || !viewedAward) return;
+    const text = `Я выиграл чемпионат недели «Петров не пьёт!» — ${daysText(viewedAward.score)}. Моя награда — Орден такого Николая!`;
+    const data = {title:'Орден такого Николая', text, url: shareUrl};
+    try {
+      if (navigator.share) {
+        const withFile = awardFile && {...data, files:[awardFile]};
+        await navigator.share(withFile && navigator.canShare?.(withFile) ? withFile : data);
+        return;
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+    const message = `${text}\n${shareUrl}`;
+    const notice = find('[data-award-status]');
+    try {
+      await navigator.clipboard.writeText(message);
+      notice.textContent = 'Текст и ссылка скопированы. Картинку можно скачать как JPG.';
+    } catch {
+      const field = find('[data-award-copy]');
+      field.value = message;
+      field.hidden = false;
+      field.focus();
+      field.select();
+      notice.textContent = 'Текст выделен для копирования.';
+    }
+    notice.hidden = false;
   }
 
   function showMenuStats(payload) {
@@ -1677,7 +1928,13 @@ const rankings = (() => {
     finally { clearTimeout(timer); }
   }
 
-  addEventListener('online', () => { if (screen === 'menu') void refreshMenuStats(); });
+  addEventListener('online', () => {
+    if (screen === 'menu') void refreshMenuStats();
+    if (['menu','weekly','profile'].includes(screen)) void refreshWeekly();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ['menu','weekly','profile'].includes(screen)) void refreshWeekly();
+  });
 
   function show(next, focus = true) {
     if (screen === next) return;
@@ -1687,7 +1944,10 @@ const rankings = (() => {
     if (!next) return;
     const target = screens.get(next);
     target.hidden = false;
-    if (next === 'menu') void refreshMenuStats();
+    if (next === 'menu') {
+      void refreshMenuStats();
+      void refreshWeekly();
+    }
     if (focus) {
       const control = target.querySelector('form:not([hidden]) input, [data-action="play"]') ||
         target.querySelector('button');
@@ -1755,17 +2015,7 @@ const rankings = (() => {
     find('.pager').hidden = leaders.length <= 5;
     const first = page * 5;
     const entries = leaders.slice(first, first + 5);
-    const items = entries.map(entry => {
-      const row = document.createElement('tr');
-      row.classList.toggle('leader', entry.rank === 1);
-      row.classList.toggle('own-score', entry.rank === profile?.rank);
-      for (const value of [entry.rank, entry.nickname, entry.score]) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      }
-      return row;
-    });
+    const items = entries.map(entry => rankingRow(entry.rank, entry, entry.rank === profile?.rank));
     rows.replaceChildren(...items);
     find('[data-pager-label]').textContent = entries.length
       ? (first + 1) + '–' + (first + entries.length) + ' из ' + leaders.length : '';
@@ -1822,6 +2072,7 @@ const rankings = (() => {
     renderEmailActions();
     show('profile');
     refreshProfile();
+    void refreshWeekly();
   }
 
   function openEmail(mode) {
@@ -1862,8 +2113,7 @@ const rankings = (() => {
   async function shareResult() {
     const run = activeRun;
     if (screen !== 'result' || !Number.isInteger(run?.score) || sharing) return;
-    const daysText = formatStat(run.score, {one:'день', few:'дня', many:'дней'});
-    const text = `Помог Петрову не пить ${daysText}. И ты тоже помоги!`;
+    const text = `Помог Петрову не пить ${daysText(run.score)}. И ты тоже помоги!`;
     const data = { text, url: shareUrl };
     sharing = true;
     try {
@@ -2043,6 +2293,11 @@ const rankings = (() => {
     board: openBoard,
     'reload-board': openBoard,
     profile: openProfile,
+    weekly: openWeekly,
+    'weekly-rules'() { show('weekly-rules'); },
+    'own-award'() { openAward(weeklyData?.awards[0], 'menu', true); },
+    'award-back'() { show(awardOrigin); },
+    'share-award': shareAward,
     save: saveResult,
     share: shareResult,
     'copy-share': copyShare,
@@ -2060,7 +2315,9 @@ const rankings = (() => {
     if (event.key !== 'Escape') return;
     if (screen === 'nickname') show('result');
     else if (screen === 'email') openProfile();
-    else if (screen === 'board' || screen === 'profile') menu();
+    else if (screen === 'weekly-award') show(awardOrigin);
+    else if (screen === 'weekly-rules') openWeekly();
+    else if (screen === 'board' || screen === 'profile' || screen === 'weekly') menu();
   });
   for (const input of root.querySelectorAll('input[minlength]')) {
     input.addEventListener('input', () => input.setCustomValidity(''));
