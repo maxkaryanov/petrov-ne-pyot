@@ -541,6 +541,29 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 #petrov-screens .game-frame h2 { margin-block-start:0; }
 #petrov-screens .menu .weekly-shortcut { min-height:8.5cqw; font-size:4cqw; }
 #petrov-screens .championship .stage { padding:5.5cqw; gap:3cqw; overflow:auto; justify-content:safe center; }
+#petrov-screens .weekly-heading {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 16cqw;
+  align-items:center;
+  gap:2.4cqw;
+}
+#petrov-screens .weekly-heading h3 { font-size:clamp(20px,7cqw,38px); }
+#petrov-screens .weekly-emblem {
+  position:relative;
+  display:block;
+  aspect-ratio:1;
+  overflow:hidden;
+  border:.35cqw solid #503522;
+  border-radius:1.55cqw;
+  background:#2e1a11;
+}
+#petrov-screens .weekly-emblem img {
+  position:absolute;
+  top:-5.5%;
+  left:-22%;
+  width:144%;
+  max-width:none;
+}
 #petrov-screens .ranking-tabs { display:grid; grid-template-columns:1fr 1fr; gap:2cqw; margin:3cqw 0; }
 #petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
 #petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
@@ -693,7 +716,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="stage">
       <button type="button" class="nav-exit" data-action="menu">← Меню</button>
       <div class="paper">
-        <h3 id="petrov-weekly-title">Чемпионат недели</h3>
+        <div class="weekly-heading">
+          <h3 id="petrov-weekly-title">Чемпионат недели</h3>
+          <picture class="weekly-emblem">
+            <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+            <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+          </picture>
+        </div>
         <nav class="ranking-tabs" aria-label="Рейтинги">
           <button type="button" class="game-action small" data-action="weekly" aria-current="page">Неделя</button>
           <button type="button" class="game-action small" data-action="board">За всё время</button>
@@ -715,7 +744,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="stage">
       <button type="button" class="nav-exit" data-action="weekly">← Неделя</button>
       <div class="paper">
-        <h3 id="petrov-weekly-rules-title">Условия чемпионата</h3>
+        <div class="weekly-heading">
+          <h3 id="petrov-weekly-rules-title">Условия чемпионата</h3>
+          <picture class="weekly-emblem">
+            <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+            <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+          </picture>
+        </div>
         <p>Каждую неделю мы проводим чемпионат и награждаем победителей. Итоги недели подводим каждую субботу в 17:00.</p>
         <p class="weekly-info">Время московское. Новый зачёт начинается сразу после подведения итогов.</p>
         <p>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</p>
