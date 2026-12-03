@@ -602,29 +602,6 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   );
 }
 #petrov-screens .championship .stage { padding:5.5cqw; gap:3cqw; overflow:auto; justify-content:safe center; }
-#petrov-screens .weekly-heading {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 16cqw;
-  align-items:center;
-  gap:2.4cqw;
-}
-#petrov-screens .weekly-heading h3 { font-size:clamp(20px,7cqw,38px); }
-#petrov-screens .weekly-emblem {
-  position:relative;
-  display:block;
-  aspect-ratio:1;
-  overflow:hidden;
-  border:.35cqw solid #503522;
-  border-radius:1.55cqw;
-  background:#2e1a11;
-}
-#petrov-screens .weekly-emblem img {
-  position:absolute;
-  top:-5.5%;
-  left:-22%;
-  width:144%;
-  max-width:none;
-}
 #petrov-screens .ranking-tabs { display:grid; grid-template-columns:1fr 1fr; gap:2cqw; margin:3cqw 0; }
 #petrov-screens .ranking-tabs button[aria-current="page"] { --key-face:linear-gradient(#ffe49e,#d99b42); }
 #petrov-screens .ranking-tabs .game-action { font-size:4.5cqw; }
@@ -636,6 +613,16 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   aspect-ratio:1;
   margin:2.5cqw auto 3.2cqw;
   filter:drop-shadow(0 1.2cqw 1.2cqw #4d301a80);
+}
+#petrov-screens .ranking-order-caption {
+  position:absolute;
+  top:50%;
+  right:100%;
+  width:15cqw;
+  transform:translateY(-50%);
+  color:#342719;
+  font:700 clamp(8px,2.72cqw,14px)/1.2 Georgia,serif;
+  letter-spacing:-.02em;
 }
 #petrov-screens .weekly-winner { margin:2cqw 0; padding:2cqw; border-left:.8cqw solid #a17335; background:#fff0c575; }
 #petrov-screens .weekly-info { margin:2cqw 0; font-size:4.6cqw; }
@@ -771,10 +758,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <button type="button" class="game-action small" data-action="weekly">Неделя</button>
           <button type="button" class="game-action small" data-action="board" aria-current="page">За всё время</button>
         </nav>
-        <picture class="ranking-order">
-          <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
-          <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
-        </picture>
+        <div class="ranking-order">
+          <span class="ranking-order-caption">ОРДЕН <br>ТАКОГО <br>НИКОЛАЯ</span>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+            <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+          </picture>
+        </div>
         <p data-board-status class="lead" role="status" hidden></p>
         <button type="button" data-action="reload-board" class="game-action small" hidden>Обновить</button>
         <table class="scores" aria-label="Двадцать лучших результатов" hidden>
@@ -825,9 +815,10 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="stage">
       <button type="button" class="nav-exit" data-action="weekly">← Неделя</button>
       <div class="paper">
-        <div class="weekly-heading">
-          <h3 id="petrov-weekly-rules-title">Условия чемпионата</h3>
-          <picture class="weekly-emblem">
+        <h3 id="petrov-weekly-rules-title">Условия чемпионата</h3>
+        <div class="ranking-order">
+          <span class="ranking-order-caption">ОРДЕН <br>ТАКОГО <br>НИКОЛАЯ</span>
+          <picture>
             <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
             <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
           </picture>
