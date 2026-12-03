@@ -628,6 +628,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .weekly-winner { margin:2cqw 0; padding:2cqw; border-left:.8cqw solid #a17335; background:#fff0c575; }
 #petrov-screens .weekly-info { margin:2cqw 0; font-size:4.6cqw; }
+#petrov-screens .weekly-rules-details {
+  margin:2.4cqw 0 0;
+  padding-inline-start:5cqw;
+  color:var(--soft-ink);
+  font-size:4.15cqw;
+  line-height:1.35;
+}
+#petrov-screens .weekly-rules-details li + li { margin-top:1.4cqw; }
 #petrov-screens .weekly-table { margin-bottom:3cqw; }
 #petrov-screens .winner-icon { margin-left:.45em; border:0; padding:0 .2em; background:none; cursor:pointer; }
 #petrov-screens .profile .weekly-awards { display:grid; gap:2.4cqw; margin-top:4cqw; }
@@ -829,9 +837,11 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           </picture>
         </div>
         <p>Каждую неделю мы проводим чемпионат и награждаем победителей. Итоги недели подводим каждую субботу в 17:00.</p>
-        <p class="weekly-info">Время московское. Новый зачёт начинается сразу после подведения итогов.</p>
-        <p>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</p>
-        <p>Победитель получает «Орден такого Николая» и медаль рядом с ником в общем рейтинге.</p>
+        <p>Победитель получает призы от бара и спонсоров и «Орден такого Николая», который будет отображаться рядом с ником в общем рейтинге.</p>
+        <ul class="weekly-rules-details">
+          <li>Время московское. Новый зачёт начинается сразу после подведения итогов.</li>
+          <li>Сохрани ник в профиле. В зачёт пойдёт твоя лучшая партия за неделю. При равном счёте побеждает тот, кто набрал его раньше.</li>
+        </ul>
       </div>
     </div>
   </section>
