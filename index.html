@@ -571,6 +571,11 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
 }
 #petrov-screens .menu-weekly-link:active { transform:translateY(.4cqw); }
 #petrov-screens .menu-weekly-copy { display:grid; gap:.3cqw; min-width:0; }
+#petrov-screens .menu-weekly-copy .menu-order-name {
+  color:#ffe0a2;
+  font:700 clamp(8px,2.7cqw,14px)/1.2 Georgia,serif;
+  letter-spacing:.025em;
+}
 #petrov-screens .menu-weekly-copy small { color:#ffe0a2; font-size:3.85cqw; font-weight:400; }
 #petrov-screens .menu-order-cutout {
   position:relative;
@@ -678,13 +683,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <span data-menu-players>Нас уже 32 игрока</span>
         </p>
       </div>
-      <button type="button" class="menu-weekly-link" data-action="weekly">
+      <button type="button" class="menu-weekly-link" data-action="weekly" aria-labelledby="menu-weekly-title" aria-describedby="menu-weekly-order-name">
         <picture class="menu-order-cutout" aria-hidden="true">
           <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
           <img src="./weekly-order.gif" decoding="async" alt="">
         </picture>
         <span class="menu-weekly-copy">
-          <span>Чемпионат недели</span>
+          <span id="menu-weekly-title">Чемпионат недели</span>
+          <span class="menu-order-name" id="menu-weekly-order-name">ОРДЕН ТАКОГО НИКОЛАЯ</span>
           <small data-menu-champion hidden></small>
         </span>
       </button>
@@ -794,10 +800,13 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
           <button type="button" class="game-action small" data-action="weekly" aria-current="page">Неделя</button>
           <button type="button" class="game-action small" data-action="board">За всё время</button>
         </nav>
-        <picture class="ranking-order">
-          <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
-          <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
-        </picture>
+        <div class="ranking-order">
+          <span class="ranking-order-caption">ОРДЕН <br>ТАКОГО <br>НИКОЛАЯ</span>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
+            <img src="./weekly-order.gif" loading="lazy" decoding="async" alt="Орден такого Николая с синим неоновым нимбом">
+          </picture>
+        </div>
         <p class="weekly-winner" data-weekly-winner hidden></p>
         <p class="weekly-info" data-weekly-deadline></p>
         <h4 class="weekly-title">Пятёрка лидеров</h4>
@@ -835,7 +844,7 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
     <div class="stage">
       <button type="button" class="nav-exit" data-action="award-back">← Назад</button>
       <div class="paper">
-        <h3 id="petrov-weekly-award-title">Орден такого Николая</h3>
+        <h3 id="petrov-weekly-award-title">ОРДЕН ТАКОГО НИКОЛАЯ</h3>
         <p class="weekly-info" data-award-caption></p>
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="./weekly-order.jpg">
