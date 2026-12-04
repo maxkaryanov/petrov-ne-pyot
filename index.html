@@ -1104,7 +1104,13 @@ function audio() {
   }
   if (AC.state !== 'running') AC.resume().catch(() => {});
   loadVoices();
+  if (noProfanity) loadCleanAudioFile();
 }
+function resumeAudioOnReturn() {
+  if (AC && !document.hidden && !soundOn()) audio();
+}
+document.addEventListener('visibilitychange', resumeAudioOnReturn);
+addEventListener('pageshow', resumeAudioOnReturn);
 function toggleSound() {
   muted = soundOn();
   save('petrov_mute', muted ? '1' : '0');
@@ -1204,7 +1210,13 @@ const MEL = [
 const BASS = [[45,40], [45,40], [45,45], [40,45], [45,40], [45,40], [45,45], [40,45]];
 let mStep = 0, mNext = 0;
 let musicScreen = null, synthBus = null, synthAudible = false;
-let championsAudio = null, championsBuffer = null, championsRequest = null, championsFailed = false;
+let championsAudio = null, championsBuffer = null, championsRequest = null;
+let championsFailures = 0, championsRetryAt = 0;
+function resetChampionsRetry() {
+  championsFailures = 0;
+  championsRetryAt = 0;
+}
+addEventListener('online', resetChampionsRetry);
 let localChampionsAudio = null;
 const localGameFile = location.protocol === 'file:';
 const championsScreens = new Set(['board', 'weekly', 'weekly-award']);
@@ -1251,13 +1263,16 @@ function championsMusic(audible) {
     source.connect(gain).connect(AC.destination);
     source.start(0, source.loopStart);
     championsAudio = source;
-  } else if (!championsRequest && !championsFailed) {
+  } else if (!championsRequest && championsFailures < 2 && performance.now() >= championsRetryAt) {
     championsRequest = fetch('./champions.mp3').then(response => {
       if (!response.ok) throw new Error('Championship music unavailable');
       return response.arrayBuffer();
     }).then(data => AC.decodeAudioData(data))
-      .then(buffer => { championsBuffer = buffer; })
-      .catch(() => { championsFailed = true; })
+      .then(buffer => { championsBuffer = buffer; resetChampionsRetry(); })
+      .catch(() => {
+        championsFailures++;
+        championsRetryAt = performance.now() + 2000;
+      })
       .finally(() => { championsRequest = null; });
   }
 }
@@ -2278,7 +2293,7 @@ const rankings = (() => {
     musicScreen = next;
     if (championsScreens.has(next)) {
       if (!muted && localGameFile) championsMusic(true);
-    } else championsFailed = false;
+    } else resetChampionsRetry();
     root.hidden = !next;
     if (!next) return;
     const target = screens.get(next);
