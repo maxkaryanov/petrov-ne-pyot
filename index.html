@@ -720,14 +720,14 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   gap:2.1cqw;
 }
 #petrov-screens .full-page:is(.profile,.championship) .stage { justify-content:flex-start; }
-#petrov-screens .full-page .paper {
+#petrov-screens .full-page .paper:where(:not(.play-rules)) {
   padding:0;
   border:0;
   border-radius:0;
   background:none;
   box-shadow:none;
 }
-#petrov-screens .full-page .paper h3 {
+#petrov-screens .full-page .paper:where(:not(.play-rules)) h3 {
   color:#ffe2ae;
   font:700 clamp(20px,7cqw,36px)/1.07 Georgia,serif;
   letter-spacing:-.03em;
@@ -803,6 +803,36 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
   #petrov-screens :is(.board,[data-screen="weekly"]) .ranking-tabs { margin-block:1.35cqw; }
   #petrov-screens [data-screen="weekly"] .weekly-table { margin-bottom:1.25cqw; }
 }
+#petrov-screens .play-rules {
+  width:min(84cqw,430px);
+  max-width:calc(100% - 24px);
+  margin:auto;
+  color:#2b211a;
+  padding:clamp(16px,5.1cqw,26px);
+  font-size:clamp(16px,5.7cqw,25px);
+}
+#petrov-screens .play-rules::backdrop { background:#21130dcc; }
+#petrov-screens .play-rules h3 { font-size:clamp(26px,8cqw,40px); }
+#petrov-screens .play-rules .dismiss { margin:-1.3cqw -1.3cqw 0 0; min-height:44px; }
+#petrov-screens .play-rules p { margin:3.1cqw 0 2cqw; line-height:1.24; text-wrap:pretty; }
+#petrov-screens .play-rules-arrows { font-family:Arial,sans-serif; font-weight:700; white-space:nowrap; }
+#petrov-screens .play-rules-option {
+  display:flex;
+  align-items:center;
+  gap:2.4cqw;
+  min-height:44px;
+  margin-bottom:2.5cqw;
+  color:#473522;
+  font-size:clamp(15px,4.7cqw,21px);
+  cursor:pointer;
+}
+#petrov-screens .play-rules-option input {
+  width:clamp(18px,5.4cqw,24px);
+  height:clamp(18px,5.4cqw,24px);
+  margin:0;
+  accent-color:#714830;
+}
+#petrov-screens .play-rules .primary { width:100%; min-height:44px; font-size:clamp(18px,5.8cqw,28px); }
 </style></head><body><main id="petrov-game">
 <div id="petrov-boot">
   <p class="boot-note" id="petrov-boot-note">Иногда тупит инет или сервак. Чутка погодите</p>
@@ -859,6 +889,17 @@ canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none
         </span>
       </button>
       <button type="button" class="game-action primary weekly-shortcut" data-action="own-award" data-win-notice hidden>Ты выиграл чемпионат недели!</button>
+      <dialog class="paper play-rules" aria-labelledby="play-rules-title" aria-describedby="play-rules-copy">
+        <div class="paper-header">
+          <h3 id="play-rules-title">Правила игры</h3>
+          <form method="dialog">
+            <button type="submit" class="dismiss" aria-label="Вернуться в меню"><span aria-hidden="true">×</span></button>
+          </form>
+        </div>
+        <p id="play-rules-copy">Кнопками&nbsp;<span class="play-rules-arrows">← → ↓</span> уворачивайся от алкоголя, лови светящееся безалкогольное</p>
+        <label class="play-rules-option"><input type="checkbox">Больше не показывать</label>
+        <button type="button" class="game-action primary" data-action="confirm-play" autofocus>Начать игру</button>
+      </dialog>
     </div>
   </section>
 
@@ -1571,7 +1612,7 @@ const GLASS = { beer: '#8a4b1c', vodka: '#bcd8e2', wine: '#25503a', martini: '#b
 // ---------- ввод ----------
 const keys = {};
 addEventListener('keydown', e => {
-  if (e.target instanceof Element && e.target.closest('input, button')) return;
+  if (rankings.rulesOpen() || (e.target instanceof Element && e.target.closest('input, button'))) return;
   if (!leaderboardRoot.hidden && !leaderboardRoot.querySelector('[data-screen=menu]:not([hidden]), [data-screen=result]:not([hidden])')) return;
   keys[e.code] = true;
   if (e.code === 'KeyM') {
@@ -1579,7 +1620,10 @@ addEventListener('keydown', e => {
   } else audio();
   if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
   if ((e.code === 'Escape' || e.code === 'KeyP') && (state === 'play' || state === 'pause')) state = state === 'play' ? 'pause' : 'play';
-  if ((e.code === 'Enter' || e.code === 'Space') && (state === 'menu' || (state === 'over' && overT > .6))) start();
+  if (!e.repeat && (e.code === 'Enter' || e.code === 'Space') && (state === 'menu' || (state === 'over' && overT > .6))) {
+    e.preventDefault();
+    rankings.requestStart();
+  }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const BTN = { left: [6, 590, 104, 44], duck: [128, 590, 104, 44], right: [250, 590, 104, 44] };
@@ -1597,7 +1641,15 @@ C.addEventListener('pointerup', () => { if (!soundOn()) audio(); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => C.addEventListener(n, e => ptr.delete(e.pointerId)));
 let uiBtns = [];
 function click(p) { for (const b of uiBtns) if (inR(p, b.r)) { tone(520, .08, 'triangle', .06); b.fn(); return; } }
-function start() { stopDefeatSound(); reset(); state = 'play'; mStep = 0; rankings.begin(); tone(330, .1, 'triangle', .06, 200); }
+function start() {
+  if (noProfanity) loadCleanAudioFile();
+  stopDefeatSound();
+  reset();
+  state = 'play';
+  mStep = 0;
+  rankings.begin();
+  tone(330, .1, 'triangle', .06, 200);
+}
 
 // ---------- логика ----------
 function update(dt) {
@@ -1903,7 +1955,7 @@ function drawMenu() {
   ctx.fillStyle = 'rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(180, 330, 120, 0, 7); ctx.fill();
   drawPetrov(180, 476 + Math.sin(clock * 2.5) * 3, 1.42, 'idle', false);
   bubble('Я больше не пью.', 252, 196, [222, 250]);
-  button('Играть', 70, 486, 220, 56, start, '#f0a61e', 34);
+  button('Играть', 70, 486, 220, 56, rankings.requestStart, '#f0a61e', 34);
   button(soundOn() ? 'Звук: вкл' : 'Звук: выкл', 70, 552, 220, 40, toggleSound, '#f4ecdc', 22);
   txt('Рекорд: ' + best + ' дн. трезвости', 180, 612, 20, '#f6e3b5', 'center', [INK, 4]);
 }
@@ -1922,7 +1974,7 @@ function drawOver() {
   txt('Петров продержался', 180, 200, 24, '#7a5a3a');
   txt(Math.floor(days) + ' дн.', 180, 248, 60, RED);
   txt(newBest ? 'Новый рекорд!' : 'Рекорд: ' + best + ' дн.', 180, 300, 22, newBest ? '#2e7d32' : '#7a5a3a');
-  button('Ещё раз', 30, 352, 186, 56, start, '#f0a61e', 30);
+  button('Ещё раз', 30, 352, 186, 56, rankings.requestStart, '#f0a61e', 30);
   button('Меню', 228, 352, 102, 56, () => state = 'menu', '#f4ecdc', 24);
   txt('«Ладно. С понедельника — заново»', 180, 140 + 290, 20, '#f6e3b5', 'center', [INK, 4]);
 }
@@ -2040,6 +2092,8 @@ const rankings = (() => {
   const resultInvite = find('[data-result-invite]');
   const shareButton = find('[data-action="share"]');
   const shareSheet = find('.share-sheet');
+  const rulesDialog = find('.play-rules');
+  const skipRules = rulesDialog.querySelector('input[type="checkbox"]');
   const shareMessage = shareSheet.querySelector('textarea');
   const shareFeedback = shareSheet.querySelector('.share-feedback');
   const shareUrl = document.querySelector('link[rel="canonical"]').href;
@@ -2596,6 +2650,17 @@ const rankings = (() => {
     }
   }
 
+  function requestStart() {
+    if (rulesDialog.open || shareSheet.open) return;
+    if (load('petrov_skip_play_rules') === '1' || !screen || typeof rulesDialog.showModal !== 'function') {
+      start();
+      return;
+    }
+    screens.get(screen).querySelector('.stage').append(rulesDialog);
+    skipRules.checked = false;
+    rulesDialog.showModal();
+  }
+
   const actions = {
     'clean-language': () => {
       noProfanity = !noProfanity;
@@ -2605,7 +2670,13 @@ const rankings = (() => {
       lastVoice = -1;
       if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
     },
-    play() { if (noProfanity) loadCleanAudioFile(); start(); },
+    play: requestStart,
+    'confirm-play'() {
+      if (!rulesDialog.open) return;
+      if (skipRules.checked) save('petrov_skip_play_rules', '1');
+      rulesDialog.close();
+      start();
+    },
     sound: toggleSound,
     menu,
     board: openBoard,
@@ -2631,7 +2702,7 @@ const rankings = (() => {
     if (control) actions[control.dataset.action]?.();
   });
   root.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || rulesDialog.open) return;
     if (screen === 'nickname') show('result');
     else if (screen === 'weekly-award') show(awardOrigin);
     else if (screen === 'weekly-rules') openWeekly();
@@ -2647,6 +2718,8 @@ const rankings = (() => {
   return {
     begin,
     complete,
+    requestStart,
+    rulesOpen: () => rulesDialog.open,
     sync(current, overTime) {
       if (best !== localShown) {
         localShown = best;
